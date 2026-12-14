@@ -133,7 +133,7 @@ li:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
 .foot .link.armed{color:#fff;background:var(--warn);border-color:var(--warn)}
 /* compact sizing */
 :root{--hr:16px}
-main{padding:16px clamp(10px,2vw,20px) 40px}
+main{max-width:2000px;padding:16px clamp(10px,2vw,24px) 40px}
 .note{margin:0 0 12px}
 section{padding:12px 14px;border-radius:12px;margin-bottom:10px}
 h2{margin:0 0 8px}
@@ -187,6 +187,23 @@ li.edit .ec{flex:0 0 100px}
 .sw{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:13px;color:var(--mut);flex-wrap:wrap}
 .sw button{width:22px;height:22px;min-height:0;min-width:0;padding:0;border-radius:50%;background:var(--s);border:2px solid var(--bg);box-shadow:0 0 0 1px var(--line)}
 .sw button[aria-checked=true]{box-shadow:0 0 0 2px var(--ink)}
+.tabs{display:flex;gap:6px;align-items:center;overflow-x:auto;margin:0 0 10px;padding:2px 2px 4px}
+.tab{flex:none;display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:14px;font-weight:600;white-space:nowrap}
+.tab small{font-weight:400;color:var(--mut);font-size:12px}
+.tab:hover{border-color:var(--acc)}
+.tab[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab[aria-selected=true] small{color:color-mix(in srgb,var(--bg) 70%,transparent)}
+.tab i{width:8px;height:8px;border-radius:50%;background:var(--s);align-self:center}
+.tab.add{border-style:dashed;color:var(--mut);font-weight:400}
+.srow{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.srow input{font-weight:600}
+.srow .link{flex:none;border:1px solid var(--line);font-size:13px}
+.srow .link.armed{color:#fff;background:var(--warn);border-color:var(--warn)}
+.nc{display:inline-block;font-size:12px;line-height:1.4;padding:0 6px;border-radius:5px;border:1px dashed var(--mut);color:var(--mut)}
+li.off .nm{color:var(--mut)}
+li.off .chk{opacity:.6}
+.menu select{font:inherit;font-size:14px;min-height:32px;width:100%;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 8px}
+.menu .ml{font-size:12px;color:var(--mut);margin:0 0 -4px}
 @media(pointer:coarse){button{min-height:40px}.sb,.nb{min-width:40px}.ic{min-width:40px;min-height:40px}}
 @media(max-width:700px){:root{--hr:9px}.blk{padding:0;border-left-width:0;background:var(--c)}.blk b,.blk span{display:none}.blk.out{background:var(--warn)}.dn small{display:none}.day{padding:3px}.we .body{font-size:0}}
 @media(max-width:480px){.stats{gap:8px}.stat .v{font-size:22px}section{padding:10px}.cal{gap:2px}}
@@ -198,9 +215,12 @@ li.edit .ec{flex:0 0 100px}
   <h1>Sprint time calculator</h1>
   <p class="note">1 day = 8 hours · Saturdays and Sundays are days off and add no hours</p>
 
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Sprints"></nav>
+
   <section>
     <div class="top">
       <div>
+        <div class="srow"><input id="sname" aria-label="Sprint name" placeholder="Sprint name" autocomplete="off"><button class="link" id="sdel">Delete sprint</button></div>
         <div class="two">
           <div><label for="start">Sprint start</label><input type="date" id="start"></div>
           <div><label for="end">Sprint end</label><input type="date" id="end"></div>
@@ -238,7 +258,7 @@ li.edit .ec{flex:0 0 100px}
         </div>
       </section>
       <section>
-        <h2>Tasks</h2>
+        <h2>Tasks in this sprint</h2>
         <ul id="list"></ul>
       </section>
     </div>
@@ -255,6 +275,7 @@ li.edit .ec{flex:0 0 100px}
         <span><i style="box-shadow:inset 0 0 0 2px var(--sc,var(--acc));border:0" id="lgB"></i>Sprint border</span>
         <span><i style="box-shadow:inset 0 0 0 2px var(--warn);border:0"></i>Over 8h</span>
         <span><i style="background:var(--warn);border:0"></i>Outside sprint</span>
+        <span>Right-click a task to edit, remove from calendar or move it</span>
       </div>
     </section>
   </div>
@@ -270,7 +291,7 @@ li.edit .ec{flex:0 0 100px}
   const DAY = 8;
   const COLORS = ['#4f7cff','#f59e0b','#14b8a6','#a855f7','#f0507a','#0ea5e9','#84cc16','#f97316'];
   const SPRINT_COLORS = [['Black','#171717'],['Blue','#4f7cff'],['Purple','#a855f7'],['Pink','#f0507a'],['Orange','#f97316'],['Teal','#14b8a6'],['None','']];
-  let sc = '#4f7cff';
+  let sc = '#4f7cff', sprints = [], curId = null;
   const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   const $ = id => document.getElementById(id);
   let dd = 0, hh = 0, saved = [], editing = -1, view = null, sel = null, flash = '';
@@ -287,24 +308,49 @@ li.edit .ec{flex:0 0 100px}
   const uid = () => 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   const setViewTo = d => { view = new Date(d.getFullYear(), d.getMonth(), 1); };
 
+  const DATE = /^\d{4}-\d\d-\d\d$/;
+  const normTasks = list => {
+    const out = (Array.isArray(list) ? list : []).filter(t => t && typeof t.h === 'number' && t.h > 0)
+      .map(t => ({ id: String(t.id || uid()), name: String(t.name || 'Untitled task'), code: String(t.code || ''), h: t.h, done: !!t.done, off: !!t.off, ci: Number.isInteger(t.ci) ? t.ci : -1,
+        segs: Array.isArray(t.segs) ? t.segs.filter(s => s && DATE.test(s.k) && typeof s.h === 'number') : null }));
+    out.forEach((t, i) => { if (t.ci < 0) t.ci = i % COLORS.length; });
+    return out;
+  };
+  const okColor = c => typeof c === 'string' && SPRINT_COLORS.some(x => x[1] === c);
+  const mkSprint = (name, start, end, color, tasks) => ({ id: uid(), name, start: start || '', end: end || '', color: okColor(color) ? color : '#4f7cff', tasks: tasks || [] });
+  const cur = () => sprints.find(x => x.id === curId) || sprints[0];
+  // put the current sprint's dates, colour and tasks into the page
+  const applySprint = () => {
+    const c = cur(); curId = c.id;
+    saved = c.tasks; sc = c.color;
+    $('start').value = c.start; $('end').value = c.end; $('sname').value = c.name;
+    view = null; sel = null; editing = -1;
+  };
   const load = () => { try {
-    saved = JSON.parse(localStorage.getItem('ttc2-saved') || '[]')
-      .filter(t => t && typeof t.h === 'number')
-      .map(t => ({ id: t.id || uid(), name: String(t.name || 'Untitled task'), code: String(t.code || ''), h: t.h, done: !!t.done, ci: Number.isInteger(t.ci) ? t.ci : -1,
-        segs: Array.isArray(t.segs) ? t.segs.filter(s => s && /^\d{4}-\d\d-\d\d$/.test(s.k) && typeof s.h === 'number') : null }));
-    saved.forEach((t, i) => { if (t.ci < 0) t.ci = i % COLORS.length; });
-    const s = JSON.parse(localStorage.getItem('ttc2-sprint') || '{}');
-    if (s.start) $('start').value = s.start; if (s.end) $('end').value = s.end;
-    if (typeof s.color === 'string' && SPRINT_COLORS.some(c => c[1] === s.color)) sc = s.color;
+    const data = JSON.parse(localStorage.getItem('ttc3-data') || 'null');
+    if (data && Array.isArray(data.sprints) && data.sprints.length) {
+      sprints = data.sprints.filter(x => x && typeof x === 'object').map(x => ({ id: String(x.id || uid()), name: String(x.name || 'Sprint'),
+        start: DATE.test(x.start) ? x.start : '', end: DATE.test(x.end) ? x.end : '', color: okColor(x.color) ? x.color : '#4f7cff', tasks: normTasks(x.tasks) }));
+      curId = String(data.cur || '');
+    } else {
+      // first visit after the update: turn the single saved sprint into "Sprint 1"
+      const s = JSON.parse(localStorage.getItem('ttc2-sprint') || '{}');
+      sprints = [mkSprint('Sprint 1', DATE.test(s.start) ? s.start : '', DATE.test(s.end) ? s.end : '', s.color, normTasks(JSON.parse(localStorage.getItem('ttc2-saved') || '[]')))];
+    }
+  } catch (e) {}
+  if (!sprints.length) sprints = [mkSprint('Sprint 1')];
+  applySprint();
+  try {
     const d = JSON.parse(localStorage.getItem('ttc2-draft') || '{}');
     if (d.name) $('task').value = d.name;
     if (d.code) $('code').value = d.code;
     if (Number.isInteger(d.d) && d.d >= 0) dd = d.d;
     if (Number.isInteger(d.h) && d.h >= 0 && d.h < DAY) hh = d.h;
   } catch (e) {} };
-  const store = () => { try {
-    localStorage.setItem('ttc2-saved', JSON.stringify(saved));
-    localStorage.setItem('ttc2-sprint', JSON.stringify({ start: $('start').value, end: $('end').value, color: sc }));
+  const store = () => {
+    const c = cur(); c.start = $('start').value; c.end = $('end').value; c.color = sc; c.tasks = saved;
+    try {
+    localStorage.setItem('ttc3-data', JSON.stringify({ sprints, cur: curId }));
     localStorage.setItem('ttc2-draft', JSON.stringify({ name: $('task').value, code: $('code').value, d: dd, h: hh }));
   } catch (e) {} };
 
@@ -328,13 +374,13 @@ li.edit .ec{flex:0 0 100px}
       (byDay[k] = byDay[k] || []).push({ id: t.id, i: t.ci, h, name: t.name, code: t.code, done: !!t.done });
       (segs[t.id] = segs[t.id] || []).push({ k, h });
     };
-    saved.forEach((t, i) => { if (t.segs) t.segs.forEach(s => put(t, i, s.k, s.h)); });
+    saved.forEach((t, i) => { if (t.segs && !t.off) t.segs.forEach(s => put(t, i, s.k, s.h)); });
     const a = $('start').value;
     if (a) {
       const used = k => (byDay[k] || []).reduce((x, c) => x + c.h, 0);
       const d = parse(a);
       saved.forEach((t, i) => {
-        if (t.segs) return;
+        if (t.segs || t.off) return;
         let left = t.h, guard = 0;
         while (left > 0 && guard++ < 3000) {
           if (!isWE(d)) {
@@ -424,7 +470,7 @@ li.edit .ec{flex:0 0 100px}
       b.setAttribute('aria-checked', c === sc);
       b.style.setProperty('--s', c || 'repeating-linear-gradient(135deg,var(--bg) 0 3px,var(--line) 3px 5px)');
       if (!c) b.style.background = 'repeating-linear-gradient(135deg,var(--bg) 0 3px,var(--mut) 3px 4px)';
-      b.addEventListener('click', () => { sc = c; store(); renderSwatches(); renderCal(); });
+      b.addEventListener('click', () => { sc = c; store(); renderSwatches(); renderCal(); renderTabs(); });
       $('sw').appendChild(b);
     });
   };
@@ -445,6 +491,7 @@ li.edit .ec{flex:0 0 100px}
   const renderList = () => {
     const { segs } = layout();
     const when = t => {
+      if (t.off) return '<span class="when"><span class="nc">Not in calendar</span></span>';
       const l = segs[t.id]; if (!l || !l.length) return '';
       const a = parse(l[0].k), b = parse(l[l.length - 1].k);
       const out = l.some(s => !inSprint(s.k));
@@ -458,7 +505,7 @@ li.edit .ec{flex:0 0 100px}
            <label class="ehl"><input id="eHours" type="number" inputmode="decimal" min="0.5" step="0.5" value="${esc(t.h)}" aria-label="Hours"> hours</label>
            <div class="row"><button class="link" data-cancel>Cancel</button><button class="save" data-save="${i}">Save</button></div>
          </li>`
-      : `<li data-id="${esc(t.id)}" tabindex="0" style="--c:${col(t.ci)}" class="${t.done ? 'done ' : ''}${t.id === sel ? 'sel' + (flash === 'list' ? ' flash' : '') : ''}"><input type="checkbox" class="chk" data-done="${i}"${t.done ? ' checked' : ''} aria-label="Mark ${esc(t.name)} done"><span class="n"><span class="nm">${t.code ? `<span class="code">${esc(t.code)}</span>` : ''}${esc(t.name)}</span>${when(t)}</span>
+      : `<li data-id="${esc(t.id)}" tabindex="0" style="--c:${col(t.ci)}" class="${t.done ? 'done ' : ''}${t.off ? 'off ' : ''}${t.id === sel ? 'sel' + (flash === 'list' ? ' flash' : '') : ''}"><input type="checkbox" class="chk" data-done="${i}"${t.done ? ' checked' : ''} aria-label="Mark ${esc(t.name)} done"><span class="n"><span class="nm">${t.code ? `<span class="code">${esc(t.code)}</span>` : ''}${esc(t.name)}</span>${when(t)}</span>
            <span class="t">${esc(num(t.h))}h<small>${esc(days(t.h))}</small></span>
            <button class="ic" data-edit="${i}" aria-label="Edit">Edit</button>
            <button class="ic" data-del="${i}" aria-label="Delete">✕</button></li>`).join('')
@@ -466,8 +513,10 @@ li.edit .ec{flex:0 0 100px}
   };
 
   const renderSummary = () => {
-    const all = saved.reduce((a, t) => a + t.h, 0);
-    $('tH').textContent = num(all) + 'h'; $('tD').textContent = days(all);
+    // hours on the calendar count against capacity; tasks taken off it are shown separately
+    const all = saved.reduce((a, t) => a + (t.off ? 0 : t.h), 0);
+    const offH = saved.reduce((a, t) => a + (t.off ? t.h : 0), 0);
+    $('tH').textContent = num(all) + 'h'; $('tD').textContent = days(all) + (offH ? ' · +' + num(offH) + 'h not in calendar' : '');
     const wd = workDays(), rBox = $('rBox'), bar = $('bar');
     rBox.className = 'stat'; bar.className = 'bar';
     if (wd === null || wd === -1) {
@@ -491,7 +540,7 @@ li.edit .ec{flex:0 0 100px}
   const refresh = () => { renderList(); renderSummary(); renderCal(); };
 
   // ---- moving blocks ----
-  const freeze = () => { const { segs } = layout(); saved.forEach(t => { if (!t.segs) t.segs = (segs[t.id] || []).map(s => ({ ...s })); }); };
+  const freeze = () => { const { segs } = layout(); saved.forEach(t => { if (!t.segs && !t.off) t.segs = (segs[t.id] || []).map(s => ({ ...s })); }); };
   const moveSeg = (id, fromK, toK) => {
     if (fromK === toK || isWE(parse(toK))) return false;
     freeze();
@@ -519,25 +568,34 @@ li.edit .ec{flex:0 0 100px}
     menu.innerHTML = `<div class="mt"><i></i>Edit task</div>
       <div class="mg"><input id="mCode" aria-label="Task code" placeholder="Code" autocomplete="off"><input id="mName" aria-label="Task name" autocomplete="off"></div>
       <label class="ehl"><input id="mHours" type="number" inputmode="decimal" min="0.5" step="0.5" aria-label="Hours"> hours</label>
-      <div class="mrow"><button data-m="done"></button><button data-m="del" class="del">Delete</button></div>
-      <div class="mrow"><button data-m="cancel">Cancel</button><button data-m="save" class="ms">Save</button></div>`;
+      <div class="mrow"><button data-m="done"></button><button data-m="cal"></button></div>
+      ${sprints.length > 1 ? `<p class="ml">Move to sprint</p><select id="mMove" aria-label="Move to sprint"><option value="">Keep in ${esc(cur().name)}</option>${sprints.filter(x => x.id !== curId).map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</select>` : ''}
+      <div class="mrow"><button data-m="del" class="del">Delete</button><button data-m="cancel">Cancel</button><button data-m="save" class="ms">Save</button></div>`;
     document.body.appendChild(menu);
     menu.querySelector('#mName').value = t.name;
     menu.querySelector('#mCode').value = t.code;
     menu.querySelector('#mHours').value = t.h;
     menu.querySelector('[data-m="done"]').textContent = t.done ? 'Mark not done' : 'Mark done';
+    menu.querySelector('[data-m="cal"]').textContent = t.off ? 'Add to calendar' : 'Remove from calendar';
     const r = menu.getBoundingClientRect();
     menu.style.left = Math.max(8, Math.min(x, innerWidth - r.width - 8)) + 'px';
     menu.style.top = Math.max(8, Math.min(y, innerHeight - r.height - 8)) + 'px';
-    const save = () => { applyEdit(t, menu.querySelector('#mName').value, menu.querySelector('#mHours').value, menu.querySelector('#mCode').value); closeMenu(); };
+    const save = () => {
+      const mv = menu.querySelector('#mMove'), to = mv && mv.value && sprints.find(x => x.id === mv.value);
+      applyEdit(t, menu.querySelector('#mName').value, menu.querySelector('#mHours').value, menu.querySelector('#mCode').value);
+      if (to) moveToSprint(t, to);
+      closeMenu();
+    };
     menu.addEventListener('click', e => {
       const m = e.target.closest('button'); if (!m) return;
       const a = m.dataset.m;
       if (a === 'save') save();
       else if (a === 'cancel') closeMenu();
       else if (a === 'done') { t.done = !t.done; closeMenu(); store(); refresh(); }
+      else if (a === 'cal') { t.off = !t.off; t.segs = null; if (sel === t.id && t.off) sel = null; closeMenu(); store(); refresh(); }
       else if (a === 'del') { if (sel === t.id) sel = null; saved.splice(saved.indexOf(t), 1); closeMenu(); store(); refresh(); }
     });
+    const mv = menu.querySelector('#mMove'); if (mv) mv.addEventListener('change', () => { if (mv.value) save(); });
     menu.addEventListener('keydown', e => {
       if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); save(); }
       if (e.key === 'Escape') { e.stopPropagation(); closeMenu(); }
@@ -719,6 +777,22 @@ li.edit .ec{flex:0 0 100px}
     else if (b.dataset.save !== undefined) commitEdit(+b.dataset.save);
     else if (b.hasAttribute('data-cancel')) { editing = -1; renderList(); }
   });
+  $('list').addEventListener('contextmenu', e => {
+    const li = e.target.closest('li[data-id]'); if (!li || editing >= 0) return;
+    e.preventDefault();
+    let x = e.clientX, y = e.clientY;
+    if (!x && !y) { const r = li.getBoundingClientRect(); x = r.left + 24; y = r.bottom; }
+    openMenu(li.dataset.id, x, y);
+  });
+  let lp = null, lpFired = false;
+  $('list').addEventListener('pointerdown', e => {
+    const li = e.target.closest('li[data-id]'); if (!li || e.pointerType === 'mouse' || e.target.closest('button,input')) return;
+    const x = e.clientX, y = e.clientY; lpFired = false; clearTimeout(lp);
+    lp = setTimeout(() => { lpFired = true; openMenu(li.dataset.id, x, y); }, 550);
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => $('list').addEventListener(ev, () => clearTimeout(lp)));
+  $('list').addEventListener('pointermove', e => { if (lp && (Math.abs(e.movementX) + Math.abs(e.movementY) > 6)) clearTimeout(lp); });
+  $('list').addEventListener('click', e => { if (lpFired) { lpFired = false; e.stopImmediatePropagation(); } }, true);
   $('list').addEventListener('keydown', e => {
     const li = e.target.closest('li[data-id]');
     if (editing < 0 && li && e.target === li && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); select(li.dataset.id, 'list'); return; }
@@ -728,10 +802,70 @@ li.edit .ec{flex:0 0 100px}
   });
   ['start', 'end'].forEach(id => $(id).addEventListener('change', () => {
     const v = $(id).value; if (v) setViewTo(parse(v));
-    store(); refresh();
+    store(); refresh(); renderTabs();
   }));
 
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu && sel && editing < 0) { sel = null; renderList(); renderCal(); } });
+  // ---- sprints ----
+  const span = x => x.start && x.end ? fmtD(parse(x.start)) + ' – ' + fmtD(parse(x.end)) : x.start ? 'from ' + fmtD(parse(x.start)) : 'no dates';
+  const renderTabs = () => {
+    $('tabs').innerHTML = sprints.map(x => `<button class="tab" role="tab" data-s="${esc(x.id)}" aria-selected="${x.id === curId}" style="--s:${x.color || 'var(--line)'}"><i></i>${esc(x.name)}<small>${esc(span(x))}</small></button>`).join('')
+      + '<button class="tab add" id="addSprint">+ New sprint</button>';
+    $('sdel').disabled = sprints.length < 2;
+    $('sdel').title = sprints.length < 2 ? 'You need at least one sprint' : '';
+  };
+  const switchTo = id => { store(); curId = id; applySprint(); renderSwatches(); render(); renderTabs(); };
+  const nextWeekday = d => { const n = new Date(d); do n.setDate(n.getDate() + 1); while (isWE(n)); return n; };
+  const moveToSprint = (t, to) => {
+    saved.splice(saved.indexOf(t), 1);
+    if (sel === t.id) sel = null;
+    t.segs = null;
+    to.tasks.push(t);
+    store(); refresh(); renderTabs();
+  };
+  $('tabs').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.id === 'addSprint') {
+      // new sprint starts the working day after the latest sprint ends and keeps the same length
+      const last = [...sprints].filter(x => x.end).sort((a, b) => a.end < b.end ? -1 : 1).pop();
+      let st = '', en = '';
+      if (last) {
+        const s0 = parse(last.start || last.end), e0 = parse(last.end), len = Math.round((e0 - s0) / 864e5);
+        const ns = nextWeekday(e0), ne = new Date(ns); ne.setDate(ne.getDate() + len);
+        st = key(ns); en = key(ne);
+      }
+      const used = sprints.map(x => x.color);
+      const color = (SPRINT_COLORS.find(c => c[1] && !used.includes(c[1])) || SPRINT_COLORS[1])[1];
+      store();
+      const n = mkSprint('Sprint ' + (sprints.length + 1), st, en, color);
+      sprints.push(n); switchTo(n.id);
+      $('sname').focus(); $('sname').select();
+      return;
+    }
+    if (b.dataset.s && b.dataset.s !== curId) switchTo(b.dataset.s);
+  });
+  $('tabs').addEventListener('keydown', e => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    const i = sprints.findIndex(x => x.id === curId), j = i + (e.key === 'ArrowRight' ? 1 : -1);
+    if (sprints[j]) { switchTo(sprints[j].id); $('tabs').querySelector('[aria-selected=true]').focus(); }
+  });
+  $('sname').addEventListener('input', () => { cur().name = $('sname').value.trim() || 'Untitled sprint'; store(); renderTabs(); });
+  let sArmed = null;
+  $('sdel').addEventListener('click', () => {
+    if (sprints.length < 2) return;
+    const b = $('sdel');
+    if (!sArmed) {
+      b.textContent = 'Tap again to delete'; b.classList.add('armed');
+      sArmed = setTimeout(() => { sArmed = null; b.textContent = 'Delete sprint'; b.classList.remove('armed'); }, 3000);
+      return;
+    }
+    clearTimeout(sArmed); sArmed = null; b.textContent = 'Delete sprint'; b.classList.remove('armed');
+    const i = sprints.findIndex(x => x.id === curId);
+    sprints.splice(i, 1);
+    curId = (sprints[i] || sprints[i - 1]).id;
+    applySprint(); store(); renderSwatches(); render(); renderTabs();
+  });
+
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && menu) { closeMenu(); return; } if (e.key === 'Escape' && !menu && sel && editing < 0) { sel = null; renderList(); renderCal(); } });
 
   let armed = null;
   $('wipe').addEventListener('click', () => {
@@ -742,15 +876,16 @@ li.edit .ec{flex:0 0 100px}
       return;
     }
     clearTimeout(armed); armed = null;
-    try { ['ttc2-saved', 'ttc2-sprint', 'ttc2-draft', 'ttc2-wide'].forEach(k => localStorage.removeItem(k)); } catch (e) {}
-    saved = []; dd = 0; hh = 0; editing = -1; view = null; sel = null;
-    $('task').value = ''; $('code').value = ''; $('start').value = ''; $('end').value = '';
+    try { ['ttc3-data', 'ttc2-saved', 'ttc2-sprint', 'ttc2-draft', 'ttc2-wide'].forEach(k => localStorage.removeItem(k)); } catch (e) {}
+    sprints = [mkSprint('Sprint 1')]; curId = sprints[0].id; applySprint(); dd = 0; hh = 0;
+    $('task').value = ''; $('code').value = '';
+    renderSwatches(); renderTabs();
     b.textContent = 'Cleared'; b.classList.remove('armed');
     setTimeout(() => { b.textContent = 'Clear saved data'; }, 1500);
     render();
   });
 
-  load(); renderSwatches(); render();
+  load(); renderSwatches(); renderTabs(); render();
 }
 </script>
 </body>
