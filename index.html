@@ -542,9 +542,10 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
 .nic.has svg{color:var(--c)}
 @media(hover:hover){#list li[data-id] .nic:not(.has){opacity:0;transition:opacity .15s}#list li[data-id]:hover .nic,#list li[data-id]:focus-within .nic{opacity:1}}
 @media(hover:none){#list li[data-id]:not(.sel) .nic:not(.has){display:none}}
-li.grp{display:block;padding:12px 6px 2px}
-li.grp span{display:block;font-size:12px;font-weight:700;letter-spacing:.01em}
-li.grp small{display:block;font-size:11px;font-weight:400;color:var(--mut);margin-top:1px}
+li.grp{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:12px 6px 2px}
+li.grp span{font-size:12px;font-weight:700;letter-spacing:.01em}
+li.grp small{font-size:11px;font-weight:400;color:var(--mut);white-space:nowrap}
+li.grp small.over{color:var(--warn);font-weight:600}
 .tophd{padding:0 2px 8px}
 .tophd .top{gap:8px 28px}
 .sbtn{min-height:38px;padding:3px 8px}
@@ -1013,7 +1014,8 @@ li.grp small{display:block;font-size:11px;font-weight:400;color:var(--mut);margi
       if (!showDates) return '';
       const g = gkey(t); if (g === lastG) return '';
       lastG = g; const [a, b] = glabel(g);
-      return `<li class="grp${g === key(new Date()) ? ' today-g' : ''}" aria-hidden="true"><span>${esc(a)}</span>${b ? `<small>${esc(b)} filled</small>` : ''}</li>`;
+      const fh = byDayH[g] || 0, partial = b && fh !== DAY;
+      return `<li class="grp${g === key(new Date()) ? ' today-g' : ''}" aria-hidden="true"><span>${esc(a)}</span>${partial ? `<small class="${fh > DAY ? 'over' : ''}">${esc(b)}</small>` : ''}</li>`;
     };
     $('list').innerHTML = saved.length ? saved.map((t, i) => head(t) + (i === editing
       ? `<li class="edit">
