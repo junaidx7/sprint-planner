@@ -16,7 +16,8 @@ Live: https://sprint-time-calculator-junaidx7s-projects.vercel.app
   - Drag blocks to other days (mouse or touch); arrow keys move a focused block.
   - Days over 8h get a red outline; blocks outside the sprint are marked red.
   - Hover a block for its full name.
-  - Right-click a block or a task in the list (long-press on touch) to edit it, mark it done, remove it from the calendar (it stays in the list as "Not in calendar"), move it to another sprint, or delete it.
+  - Right-click a block or a task in the list (long-press on touch) for a menu: Edit (opens the task pop-up), Mark done, Remove from calendar (it stays in the list as "Not in calendar"), Move to sprint, Delete.
+  - The Edit button on a list row opens the same pop-up, which also has Delete.
   - Coloured border around the sprint (colour picked in the sprint form).
   - Auto-arrange resets manual moves.
 - **Done** — tick a task to strike it through in the list and on the calendar.
