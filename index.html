@@ -628,6 +628,9 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
 .hrb small{font-size:12px;color:var(--mut);line-height:1.35}
 .addtask{font-size:14px;font-weight:600;min-height:36px;color:var(--ink)}
 .addtask:hover{color:var(--ink)}
+/* task rows: equal padding left and right; the drag handle overlays the left padding */
+#list li[data-id]{padding-left:14px;padding-right:14px}
+#list li[data-id] .grip{position:absolute;left:1px;top:0;bottom:0;width:11px;font-size:11px;letter-spacing:-3px;padding-right:3px}
 /* centered view tabs */
 .bar2{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center}
 .bar2 .vtabs{grid-column:2;max-width:100%;display:flex;gap:8px;align-items:center;min-width:0}.bar2 #vseg{min-width:0}#lseg{flex:none;margin-left:auto}.hd .hint:empty{display:none}#lseg[hidden]{display:none}
