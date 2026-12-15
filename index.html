@@ -631,6 +631,54 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
 /* task rows: equal padding left and right; the drag handle overlays the left padding */
 #list li[data-id]{padding-left:14px;padding-right:14px}
 #list li[data-id] .grip{position:absolute;left:1px;top:0;bottom:0;width:11px;font-size:11px;letter-spacing:-3px;padding-right:3px}
+/* stages */
+.strow{display:flex;align-items:center;gap:8px;margin-top:8px}
+.strow label{margin:0;font-size:13px;color:var(--mut);min-width:44px}
+#tStage{flex:1;font:inherit;font-size:14px;min-height:34px;padding:0 10px 0 28px;border:1px solid var(--line);border-radius:8px;color:var(--ink);box-shadow:var(--sh1);
+  background:radial-gradient(circle at 14px 50%,var(--sc2,#ef4444) 0 5px,transparent 5.5px),var(--bg)}
+.mst{display:grid;padding:4px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:4px 0}
+.mstl{font-size:11px;color:var(--mut);padding:2px 12px;letter-spacing:.04em;text-transform:uppercase}
+.mst button{display:flex;align-items:center;gap:8px}
+.mst button i{width:9px;height:9px;border-radius:50%;background:var(--sc2);flex:none;box-shadow:0 0 0 2px transparent}
+.mst button[aria-checked=true]{font-weight:700}
+.mst button[aria-checked=true] i{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--sc2)}
+.sbadge{background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--ink)}
+/* search */
+.lh{gap:10px}
+.qbox{display:flex;align-items:center;gap:6px;flex:1;max-width:220px;min-width:120px;padding:0 8px;border-radius:8px;background:var(--soft);color:var(--mut)}
+.qbox:focus-within{box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 30%,transparent)}
+.qbox input{flex:1;min-width:0;border:0!important;background:none!important;box-shadow:none!important;min-height:30px;padding:0;font-size:13px;color:var(--ink);outline:none}
+.qhide{display:none!important}
+.qempty{margin:10px 6px;font-size:13px;color:var(--mut)}
+/* board */
+.boardsec{display:none}
+.cols.v-board{grid-template-columns:minmax(0,1fr)}
+.cols.v-board .left,.cols.v-board .calsec,.cols.v-board .notesec{display:none}
+.cols.v-board .boardsec{display:block}
+.board{display:grid;grid-template-columns:repeat(5,minmax(200px,1fr));gap:10px;overflow-x:auto;padding-bottom:4px;align-items:start}
+.kcol{display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:12px;background:var(--cell,var(--soft));min-height:160px;transition:box-shadow .15s,background .15s}
+.kcol.kover{box-shadow:inset 0 0 0 2px var(--c);background:color-mix(in srgb,var(--c) 8%,var(--cell,var(--soft)))}
+.khd{display:flex;align-items:center;gap:7px;font-size:13px}
+.khd i{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.khd b{font-weight:700}
+.khd span{margin-left:auto;color:var(--mut);font-size:12px;font-variant-numeric:tabular-nums}
+.khint{margin:-2px 0 4px;font-size:11.5px;color:var(--mut);line-height:1.35}
+.kcards{display:grid;gap:6px}
+.kcard{display:grid;gap:2px;padding:8px 10px;border-radius:9px;background:var(--bg);border-left:3px solid var(--c);box-shadow:var(--sh1);cursor:grab;font-size:13px;user-select:none;-webkit-user-select:none}
+.kcard:hover{box-shadow:var(--sh2)}
+.kcard:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.kcard .code{font-size:10.5px;font-weight:600;color:var(--mut);background:none;border:0;padding:0;letter-spacing:.02em}
+.kcard b{font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.kcard.done b{text-decoration:line-through;color:var(--mut)}
+.kmeta{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--mut)}
+.kmeta em{margin-left:auto;font-style:normal;font-weight:700;color:var(--ink)}
+.kn{width:6px;height:6px;border-radius:50%;background:var(--c);display:inline-block}
+.kcard.lift{opacity:.35}
+.kghost{position:fixed;left:0;top:0;z-index:90;pointer-events:none;box-shadow:var(--sh3);opacity:.95}
+.kempty{margin:4px 2px;font-size:12px;color:var(--mut)}
+@media(min-width:1000px){.cols>.boardsec{min-height:0;overflow:auto;overscroll-behavior:contain}.cols>.boardsec .lh{position:sticky;top:-12px;z-index:4;background:var(--bg);margin:-12px -14px 8px;padding:12px 14px 8px}}
+#vseg button{white-space:nowrap}
+@media(max-width:520px){#vseg button{padding:0 9px;font-size:13px}}
 /* centered view tabs */
 .bar2{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center}
 .bar2 .vtabs{grid-column:2;max-width:100%;display:flex;gap:8px;align-items:center;min-width:0}.bar2 #vseg{min-width:0}#lseg{flex:none;margin-left:auto}.hd .hint:empty{display:none}#lseg[hidden]{display:none}
@@ -671,7 +719,7 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
   </section>
 
   <div class="bar2">
-    <div class="vtabs"><div class="seg" role="group" aria-label="View" id="vseg"><button data-v="both">List + calendar</button><button data-v="list">List</button><button data-v="cal">Calendar</button><button data-v="notes">Notes</button></div></div>
+    <div class="vtabs"><div class="seg" role="group" aria-label="View" id="vseg"><button data-v="both">List + calendar</button><button data-v="list">List</button><button data-v="cal">Calendar</button><button data-v="board">Board</button><button data-v="notes">Notes</button></div></div>
     <div class="gk">
       <button class="gear" id="gear" aria-haspopup="dialog" aria-expanded="false" aria-controls="gpanel" title="Settings"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M3 6h8M15 6h2M3 14h2M9 14h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/><circle cx="13" cy="6" r="2" stroke="currentColor" stroke-width="1.6" fill="none"/><circle cx="7" cy="14" r="2" stroke="currentColor" stroke-width="1.6" fill="none"/></svg><span>Settings</span></button>
       <div class="gpanel" id="gpanel" role="dialog" aria-label="Settings" hidden>
@@ -682,6 +730,7 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
         <p class="ghelp">Auto-arrange puts every moved task back in list order from the sprint start.</p>
         <div class="gsep"></div>
         <div class="legend">
+          <span><i style="background:#ef4444"></i>Not started</span><span><i style="background:#3b82f6"></i>Understand</span><span><i style="background:#f59e0b"></i>In progress</span><span><i style="background:#8b5cf6"></i>Check with PO</span><span><i style="background:#22c55e"></i>Complete</span>
           <span><i style="box-shadow:inset 0 0 0 2px var(--sc,var(--acc))" id="lgB"></i>Sprint</span>
           <span><i class="lw"></i>Weekend, 0h</span>
           <span><i style="box-shadow:inset 0 0 0 2px var(--warn)"></i>Over 8h</span>
@@ -705,7 +754,8 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
   <div class="cols">
     <div class="left">
       <section>
-        <div class="lh"><h2>Tasks in this sprint</h2></div>
+        <div class="lh"><h2>Tasks in this sprint</h2><div class="qbox"><svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="9" r="5.5"/><path d="M13.2 13.2 17 17"/></svg><input type="search" id="q" placeholder="Search tasks" aria-label="Search tasks by name, code, notes or stage" autocomplete="off"></div></div>
+        <p class="qempty" id="qEmpty" hidden></p>
         <ul id="list"></ul>
         <button class="addtask" id="openNew">+ Add new task</button>
       </section>
@@ -720,6 +770,10 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
       <div class="cal" id="cal"></div>
     </section>
 
+    <section class="boardsec" aria-labelledby="bdT">
+      <div class="lh"><div><h2 id="bdT">Board</h2><p class="ncount" id="bdCount"></p></div></div>
+      <div class="board" id="board"></div>
+    </section>
     <section class="notesec" aria-labelledby="nsT">
       <div class="lh"><div><h2 id="nsT">Notes</h2><p class="ncount" id="nCount"></p></div></div>
       <div class="nlist" id="nlist"></div>
@@ -761,6 +815,7 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
         <div class="crow" role="group" aria-label="Task code"><select id="code" aria-label="Code prefix"></select><input id="codeNum" inputmode="numeric" autocomplete="off" placeholder="9999" maxlength="8" aria-label="Code number"></div>
         <div class="cadd" id="cadd" hidden><input id="codeNew" placeholder="New code, e.g. DIST-" autocomplete="off" aria-label="New code" maxlength="20"><button class="link" id="codeX">Cancel</button><button class="primary" id="codeAdd">Add code</button></div>
         <input id="task" class="tname" placeholder="Task name" autocomplete="off" aria-label="Task name">
+        <div class="strow"><label for="tStage">Stage</label><select id="tStage"><option value="todo">Not started</option><option value="understand">Understand</option><option value="progress">In progress</option><option value="po">Check with PO</option><option value="done">Complete</option></select></div>
         <div class="steppers">
           <div class="step">
             <span class="sl">Days</span>
@@ -821,6 +876,22 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
   const num = n => Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
   const days = h => { const d = h / DAY; return num(d) + (d === 1 ? ' day' : ' days'); };
   const col = i => COLORS[((i % COLORS.length) + COLORS.length) % COLORS.length];
+  // every task is in one stage; its colour comes from the stage
+  const STAGES = [
+    { id: 'todo', name: 'Not started', hint: 'Not picked up yet', c: '#ef4444' },
+    { id: 'understand', name: 'Understand', hint: 'Get to know the task and find the Figma', c: '#3b82f6' },
+    { id: 'progress', name: 'In progress', hint: 'Being worked on', c: '#f59e0b' },
+    { id: 'po', name: 'Check with PO', hint: 'Waiting for the product owner', c: '#8b5cf6' },
+    { id: 'done', name: 'Complete', hint: 'Finished', c: '#22c55e' }
+  ];
+  const STG = Object.fromEntries(STAGES.map(x => [x.id, x]));
+  const stageOf = t => STG[t.stage] || STG.todo;
+  const scol = t => stageOf(t).c;
+  const setStage = (t, st) => {
+    if (!STG[st]) return;
+    if (st === 'done' && t.stage !== 'done') t.was = t.stage;
+    t.stage = st; t.done = st === 'done';
+  };
   // each task keeps its own colour: the least-used one when it is created
   const nextColor = () => { const n = COLORS.map((_, c) => saved.filter(t => t.ci === c).length); return n.indexOf(Math.min(...n)); };
   const key = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -834,8 +905,9 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
   const normTasks = list => {
     const out = (Array.isArray(list) ? list : []).filter(t => t && typeof t.h === 'number' && t.h > 0)
       .map(t => ({ id: String(t.id || uid()), name: String(t.name || 'Untitled task'), code: String(t.code || ''), notes: typeof t.notes === 'string' ? t.notes : '', h: t.h, done: !!t.done, off: !!t.off, ci: Number.isInteger(t.ci) ? t.ci : -1,
+        stage: typeof t.stage === 'string' && t.stage in STG ? t.stage : (t.done ? 'done' : 'todo'), was: typeof t.was === 'string' && t.was in STG ? t.was : '',
         segs: Array.isArray(t.segs) ? t.segs.filter(s => s && DATE.test(s.k) && typeof s.h === 'number') : null }));
-    out.forEach((t, i) => { if (t.ci < 0) t.ci = i % COLORS.length; });
+    out.forEach((t, i) => { if (t.ci < 0) t.ci = i % COLORS.length; t.done = t.stage === 'done'; });
     return out;
   };
   const okColor = c => typeof c === 'string' && SPRINT_COLORS.some(x => x[1] === c);
@@ -932,7 +1004,7 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
   const layout = () => {
     const byDay = {}, segs = {};
     const put = (t, i, k, h) => {
-      (byDay[k] = byDay[k] || []).push({ id: t.id, i: t.ci, ord: i, h, name: t.name, code: t.code, done: !!t.done });
+      (byDay[k] = byDay[k] || []).push({ id: t.id, i: t.ci, sc: scol(t), ord: i, h, name: t.name, code: t.code, done: !!t.done });
       (segs[t.id] = segs[t.id] || []).push({ k, h });
     };
     saved.forEach((t, i) => { if (t.segs && !t.off) t.segs.forEach(s => put(t, i, s.k, s.h)); });
@@ -1002,7 +1074,7 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
       html += `<div class="${cls}" data-k="${k}" aria-label="${k}${we ? ', weekend' : ''}${used ? ', ' + num(used) + ' of 8 hours' : ''}">
         <div class="dn"><span>${label}</span>${we || used === DAY ? '' : `<small>${used ? num(used) + '/8h' : ''}</small>`}</div>
         <div class="body">${items.map(c =>
-          `<div class="blk${inSprint(k) ? '' : ' out'}${c.done ? ' done' : ''}${sel ? (c.id === sel ? ' sel' + (flash === 'cal' ? ' flash' : '') : ' dim') : ''}" style="--c:${col(c.i)};--p:${(c.h / scale * 100).toFixed(3)};--o:${((at += c.h) - c.h) / scale * 100}" data-id="${esc(c.id)}" data-k="${k}" data-h="${c.h >= 2 ? 2 : 1}" tabindex="0" aria-label="${esc((c.code ? c.code + ' ' : '') + c.name)}, ${num(c.h)} hours${c.done ? ', done' : ''}"><b>${esc(c.name)}</b><span>${num(c.h)}h</span></div>`).join('')}</div>
+          `<div class="blk${inSprint(k) ? '' : ' out'}${c.done ? ' done' : ''}${sel ? (c.id === sel ? ' sel' + (flash === 'cal' ? ' flash' : '') : ' dim') : ''}" style="--c:${c.sc};--p:${(c.h / scale * 100).toFixed(3)};--o:${((at += c.h) - c.h) / scale * 100}" data-id="${esc(c.id)}" data-k="${k}" data-h="${c.h >= 2 ? 2 : 1}" tabindex="0" aria-label="${esc((c.code ? c.code + ' ' : '') + c.name)}, ${num(c.h)} hours${c.done ? ', done' : ''}"><b>${esc(c.name)}</b><span>${num(c.h)}h</span></div>`).join('')}</div>
       </div>`;
       d.setDate(d.getDate() + 1); first = false;
     }
@@ -1069,7 +1141,26 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
   // hours roll over: 7h + 1h becomes 1 day; 1 day - 1h becomes 7h
   const setTotal = h => { h = Math.max(0, Math.min(h, 999 * DAY)); dd = Math.floor(h / DAY); hh = h % DAY; store(); renderEntry(); if (splitOn) splitSum(); };
 
-  const renderList = () => {
+  // keyword search: hide rows that do not match name, code, notes or stage
+  const applySearch = () => {
+    const q = ($('q').value || '').trim().toLowerCase(), words = q.split(/\s+/).filter(Boolean);
+    let shown = 0;
+    $('list').querySelectorAll('li[data-id]').forEach(li => {
+      const t = saved[+li.dataset.i]; if (!t) return;
+      const hay = (t.name + ' ' + t.code + ' ' + t.notes + ' ' + stageOf(t).name).toLowerCase();
+      const hit = words.every(w => hay.includes(w));
+      li.classList.toggle('qhide', !hit); if (hit) shown++;
+    });
+    $('list').querySelectorAll('li.grp').forEach(g => {
+      let n = g.nextElementSibling, any = false;
+      while (n && !n.classList.contains('grp')) { if (n.matches('li[data-id]') && !n.classList.contains('qhide')) any = true; n = n.nextElementSibling; }
+      g.classList.toggle('qhide', !any);
+    });
+    $('qEmpty').hidden = !(words.length && !shown);
+    if (words.length && !shown) $('qEmpty').textContent = `No tasks match “${$('q').value.trim()}”.`;
+  };
+  const renderList = () => { renderList1(); applySearch(); };
+  const renderList1 = () => {
     const { segs } = layout();
     const when = t => {
       if (t.off) return '<span class="when">Not in calendar</span>';
@@ -1100,7 +1191,7 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
            <label class="ehl"><input id="eHours" type="number" inputmode="decimal" min="0.5" step="0.5" value="${esc(t.h)}" aria-label="Hours"> hours</label>
            <div class="row"><button class="link del" data-del="${i}">Delete</button><button class="link" data-cancel>Cancel</button><button class="save" data-save="${i}">Save</button></div>
          </li>`
-      : `<li data-id="${esc(t.id)}" data-i="${i}" tabindex="0" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" style="--c:${col(t.ci)}" class="${t.done ? 'done ' : ''}${t.off ? 'off ' : ''}${t.id === sel ? 'sel' + (flash === 'list' ? ' flash' : '') : ''}"><span class="grip" title="Drag to reorder" aria-hidden="true">⋮⋮</span><input type="checkbox" class="chk" data-done="${i}"${t.done ? ' checked' : ''} aria-label="Mark ${esc(t.name)} done"><span class="n">${t.code ? `<span class="code">${esc(t.code)}</span>` : ''}<span class="nm">${esc(t.name)}</span>${when(t)}</span>
+      : `<li data-id="${esc(t.id)}" data-i="${i}" tabindex="0" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" style="--c:${scol(t)}" class="${t.done ? 'done ' : ''}${t.off ? 'off ' : ''}${t.id === sel ? 'sel' + (flash === 'list' ? ' flash' : '') : ''}"><span class="grip" title="Drag to reorder" aria-hidden="true">⋮⋮</span><input type="checkbox" class="chk" data-done="${i}"${t.done ? ' checked' : ''} aria-label="Mark ${esc(t.name)} done"><span class="n">${t.code ? `<span class="code">${esc(t.code)}</span>` : ''}<span class="nm">${esc(t.name)}</span>${when(t)}</span>
            <button class="nic${t.notes ? ' has' : ''}" data-note="${i}" title="${t.notes ? 'Notes' : 'Add notes'}" aria-label="${t.notes ? 'View notes for' : 'Add notes to'} ${esc(t.name)}"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3.5h7l3 3v10H5z"/><path d="M12 3.5v3h3M7.5 10h5M7.5 13h3.5"/></svg></button>
            <span class="t" title="${esc(days(t.h))}">${esc(num(t.h))}h</span></li>`)).join('')
       : '<li class="empty">No tasks yet.</li>';
@@ -1151,15 +1242,36 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
     const list = saved.filter(t => t.notes.trim());
     $('nlist').innerHTML = list.length ? list.map(t => {
       const w = whenTxt(t, segs);
-      return `<article class="ncard${t.done ? ' done' : ''}" data-id="${esc(t.id)}" tabindex="0" role="button" aria-label="Notes for ${esc(t.name)}" style="--c:${col(t.ci)}">
+      return `<article class="ncard${t.done ? ' done' : ''}" data-id="${esc(t.id)}" tabindex="0" role="button" aria-label="Notes for ${esc(t.name)}" style="--c:${scol(t)}">
         <header>${t.code ? `<span class="code">${esc(t.code)}</span>` : ''}<b>${esc(t.name)}</b></header>
-        <p class="nmeta">${esc(num(t.h))}h · ${esc(days(t.h))}${w ? ' · ' + esc(w) : ''}${t.done ? ' · Done' : ''}</p>
+        <p class="nmeta">${esc(stageOf(t).name)} · ${esc(num(t.h))}h${w ? ' · ' + esc(w) : ''}</p>
         <div class="ntext">${linkify(t.notes)}</div>
       </article>`;
     }).join('') : `<p class="empty">${saved.length ? 'No notes yet. Use the Notes button on a task, or right-click it, to add one.' : 'No tasks in this sprint yet.'}</p>`;
   };
-  const render = () => { if (editing < 0) syncOrder(); renderEntry(); renderList(); renderSummary(); renderCal(); renderNotes(); };
-  const refresh = () => { if (editing < 0) syncOrder(); renderList(); renderSummary(); renderCal(); renderNotes(); };
+  // kanban board: one column per stage
+  const renderBoard = () => {
+    const { segs } = layout();
+    $('bdT').textContent = 'Board · ' + cur().name;
+    const doneN = saved.filter(t => t.stage === 'done').length;
+    $('bdCount').textContent = saved.length ? `${doneN} of ${saved.length} task${saved.length === 1 ? '' : 's'} complete` : '';
+    $('board').innerHTML = STAGES.map(st => {
+      const ts = saved.filter(t => stageOf(t).id === st.id), h = ts.reduce((a, t) => a + t.h, 0);
+      return `<div class="kcol" data-s="${st.id}" style="--c:${st.c}">
+        <div class="khd"><i></i><b>${esc(st.name)}</b><span>${ts.length}${ts.length ? ' · ' + esc(num(h)) + 'h' : ''}</span></div>
+        <p class="khint">${esc(st.hint)}</p>
+        <div class="kcards">${ts.map(t => {
+          const w = whenTxt(t, segs);
+          return `<article class="kcard${t.done ? ' done' : ''}" data-id="${esc(t.id)}" tabindex="0" role="button" aria-label="${esc(t.name)}, ${esc(st.name)}. Open to edit" style="--c:${st.c}">
+            ${t.code ? `<span class="code">${esc(t.code)}</span>` : ''}<b>${esc(t.name)}</b>
+            <span class="kmeta">${w ? esc(w) : ''}${t.notes.trim() ? '<i class="kn" title="Has notes"></i>' : ''}<em>${esc(num(t.h))}h</em></span>
+          </article>`;
+        }).join('') || '<p class="kempty">No tasks</p>'}</div>
+      </div>`;
+    }).join('');
+  };
+  const render = () => { if (editing < 0) syncOrder(); renderEntry(); renderList(); renderSummary(); renderCal(); renderNotes(); renderBoard(); };
+  const refresh = () => { if (editing < 0) syncOrder(); renderList(); renderSummary(); renderCal(); renderNotes(); renderBoard(); };
   // moving a task up or down in the list re-packs the calendar from the earliest affected task
   const reorder = (from, to) => {
     if (from === to || from < 0 || to < 0 || from >= saved.length || to >= saved.length) return;
@@ -1244,11 +1356,11 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
     const others = sprints.filter(q => q.id !== curId);
     menu = document.createElement('div');
     menu.className = 'menu cm'; menu.setAttribute('role', 'menu'); menu.setAttribute('aria-label', 'Task actions');
-    menu.style.setProperty('--c', col(t.ci));
+    menu.style.setProperty('--c', scol(t));
     menu.innerHTML = `<div class="mt"><i></i><span>${t.code ? esc(t.code) + ' · ' : ''}${esc(t.name)}</span></div>
       <button role="menuitem" data-m="edit">Edit<kbd>↵</kbd></button>
       <button role="menuitem" data-m="notes">${t.notes ? 'View notes' : 'Add notes'}</button>
-      <button role="menuitem" data-m="done">${t.done ? 'Mark not done' : 'Mark done'}</button>
+      <div class="mst" role="group" aria-label="Stage"><span class="mstl">Stage</span>${STAGES.map(x => `<button role="menuitemradio" aria-checked="${t.stage === x.id}" data-m="st:${x.id}" style="--sc2:${x.c}"><i></i>${esc(x.name)}</button>`).join('')}</div>
       <button role="menuitem" data-m="cal">${t.off ? 'Add to calendar' : 'Remove from calendar'}</button>
       ${!t.off && unschedH(t) > 0 ? `<button role="menuitem" data-m="rest">Put remaining ${esc(num(unschedH(t)))}h on the calendar</button>` : ''}
       ${others.length ? `<div class="msep"></div><p class="ml">Move to sprint</p>${others.map(q => `<button role="menuitem" data-mv="${esc(q.id)}" style="--s:${q.color || 'var(--line)'}"><i></i>${esc(q.name)}</button>`).join('')}` : ''}
@@ -1265,7 +1377,8 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
       const a = m.dataset.m;
       if (a === 'edit') { closeMenu(); openEdit(t.id); }
       else if (a === 'notes') { closeMenu(); openNotes(t.id); }
-      else if (a === 'done') { t.done = !t.done; closeMenu(); store(); refresh(); }
+      else if (a === 'done') { setStage(t, t.done ? (t.was && t.was !== 'done' ? t.was : 'todo') : 'done'); closeMenu(); store(); refresh(); }
+      else if (a.startsWith('st:')) { setStage(t, a.slice(3)); closeMenu(); store(); refresh(); }
       else if (a === 'cal') {
         closeMenu();
         if (t.off) { t.off = false; t.segs = null; store(); refresh(); return; }
@@ -1406,9 +1519,9 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
   let fullMonth = pref('ttc2-full') === '1';
   // list only / calendar only / both
   const setView = v => {
-    if (!['list', 'cal', 'both', 'notes'].includes(v)) v = 'both';
+    if (!['list', 'cal', 'both', 'notes', 'board'].includes(v)) v = 'both';
     const c = document.querySelector('.cols');
-    c.classList.toggle('v-list', v === 'list'); c.classList.toggle('v-cal', v === 'cal'); c.classList.toggle('v-notes', v === 'notes');
+    c.classList.toggle('v-list', v === 'list'); c.classList.toggle('v-cal', v === 'cal'); c.classList.toggle('v-notes', v === 'notes'); c.classList.toggle('v-board', v === 'board');
     $('vseg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
     pref('ttc2-view', v);
     if (v !== 'list') drawBorder();
@@ -1471,7 +1584,9 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
     $('save').textContent = ed ? 'Save' : 'Add task';
     $('dDel').hidden = !ed; $('dDel').textContent = 'Delete'; $('dDel').classList.remove('armed');
   };
-  const openNew = () => { dlgMode = 'new'; dlgLabels(); resetWhen(''); showDlg(); renderEntry(); $('code').focus(); };
+  const stageDot = () => $('tStage').style.setProperty('--sc2', STG[$('tStage').value].c);
+  $('tStage').addEventListener('change', stageDot);
+  const openNew = () => { dlgMode = 'new'; $('tStage').value = 'todo'; stageDot(); dlgLabels(); resetWhen(''); showDlg(); renderEntry(); $('code').focus(); };
   // edit uses the same pop-up; the new-task draft is put aside and restored afterwards
   const openEdit = id => {
     const t = saved.find(q => q.id === id); if (!t) return;
@@ -1480,6 +1595,7 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
     setCode(t.code); $('task').value = t.name;
     dd = Math.floor(t.h / DAY); hh = +(t.h - dd * DAY).toFixed(2);
     const l0 = !t.off && (t.segs || layout().segs[t.id] || [])[0];
+    $('tStage').value = t.stage; stageDot();
     dlgLabels(); resetWhen(l0 ? l0.k : ''); showDlg(); renderEntry(); $('task').focus(); $('task').select();
   };
   let editBack = null;
@@ -1512,12 +1628,12 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
     const h = total(); if (!h) return;
     if (dlgMode === 'edit') {
       const t = saved.find(q => q.id === editId), id = editId;
-      if (t) { applyEdit(t, $('task').value, h, codeVal()); applyWhen(t); }
+      if (t) { setStage(t, $('tStage').value); applyEdit(t, $('task').value, h, codeVal()); applyWhen(t); }
       closeNew(); store();
       if (t) { sel = null; select(id, 'cal'); }
       return;
     }
-    saved.push({ id: uid(), name: $('task').value.trim() || 'Untitled task', code: codeVal(), notes: '', h, segs: null, done: false, ci: nextColor() });
+    saved.push({ id: uid(), name: $('task').value.trim() || 'Untitled task', code: codeVal(), notes: '', h, segs: null, done: $('tStage').value === 'done', stage: STG[$('tStage').value] ? $('tStage').value : 'todo', was: '', ci: nextColor() });
     const nid = saved[saved.length - 1].id;
     applyWhen(saved[saved.length - 1]);
     dd = 0; hh = 0; $('task').value = ''; setCode(''); store(); closeNew(); render();
@@ -1680,7 +1796,7 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
     t.h = h; editing = -1; store(); refresh();
   };
   $('list').addEventListener('click', e => {
-    if (e.target.matches('.chk')) { const t = saved[+e.target.dataset.done]; t.done = e.target.checked; store(); refresh(); return; }
+    if (e.target.matches('.chk')) { const t = saved[+e.target.dataset.done]; setStage(t, e.target.checked ? 'done' : (t.was && t.was !== 'done' ? t.was : 'todo')); store(); refresh(); return; }
     const b = e.target.closest('button');
     if (!b) { const li = e.target.closest('li[data-id]'); if (li && editing < 0) select(li.dataset.id, 'list'); return; }
     if (b.dataset.note !== undefined) { openNotes(saved[+b.dataset.note].id); return; }
@@ -1740,7 +1856,7 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
       rd.on = true; clearTimeout(lp); rd.li.classList.add('lift'); document.body.classList.add('dragging');
       try { rd.src.setPointerCapture(rd.pid); } catch (err) {}
       const t = saved[rd.from];
-      lghost = document.createElement('div'); lghost.className = 'blk ghost lghost'; lghost.style.setProperty('--c', col(t.ci));
+      lghost = document.createElement('div'); lghost.className = 'blk ghost lghost'; lghost.style.setProperty('--c', scol(t));
       lghost.innerHTML = `<b>${esc(t.name)}</b><span>${esc(num(t.h))}h</span>`;
       document.body.appendChild(lghost);
     }
@@ -1820,8 +1936,8 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
     const t = saved.find(q => q.id === id); if (!t) return;
     noteId = id;
     const w = whenTxt(t, layout().segs);
-    $('nInfo').style.setProperty('--c', col(t.ci));
-    $('nInfo').innerHTML = `<div><div class="t1">${t.code ? `<span class="code">${esc(t.code)}</span>` : ''}${esc(t.name)}${t.done ? '<span class="badge">Done</span>' : ''}</div>
+    $('nInfo').style.setProperty('--c', scol(t));
+    $('nInfo').innerHTML = `<div><div class="t1">${t.code ? `<span class="code">${esc(t.code)}</span>` : ''}${esc(t.name)}${'<span class="badge sbadge">' + esc(stageOf(t).name) + '</span>'}${t.done ? '<span class="badge" hidden>Done</span>' : ''}</div>
       <div class="t2">${esc(num(t.h))}h · ${esc(days(t.h))}${w ? ' · ' + esc(w) : ''} · ${esc(cur().name)}</div></div>`;
     $('nT').textContent = t.notes.trim() ? 'Notes' : 'Add notes';
     $('nText').value = t.notes;
@@ -1865,6 +1981,60 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
     if (t) { t.notes = ''; store(); refresh(); }
     closeNotes();
   });
+  // board: drag a card to another column (mouse), click to edit, right-click for the menu, keys to move
+  let kd = null, kghost = null, kJust = false;
+  $('board').addEventListener('pointerdown', e => {
+    if (e.button > 0 || e.pointerType !== 'mouse') return;
+    const c = e.target.closest('.kcard'); if (!c) return;
+    kd = { c, id: c.dataset.id, x: e.clientX, y: e.clientY, on: false, to: null, pid: e.pointerId };
+  });
+  document.addEventListener('pointermove', e => {
+    if (!kd) return;
+    if (!kd.on) {
+      if (Math.hypot(e.clientX - kd.x, e.clientY - kd.y) < 6) return;
+      kd.on = true; kd.c.classList.add('lift'); document.body.classList.add('dragging');
+      try { kd.c.setPointerCapture(kd.pid); } catch (err) {}
+      kghost = kd.c.cloneNode(true); kghost.classList.add('kghost'); kghost.style.width = kd.c.offsetWidth + 'px'; document.body.appendChild(kghost);
+    }
+    e.preventDefault();
+    kghost.style.transform = `translate(${e.clientX + 10}px,${e.clientY - 12}px) rotate(1.5deg)`;
+    const el = document.elementFromPoint(e.clientX, e.clientY), col = el && el.closest('.kcol');
+    $('board').querySelectorAll('.kcol.kover').forEach(x => { if (x !== col) x.classList.remove('kover'); });
+    if (col) col.classList.add('kover');
+    kd.to = col ? col.dataset.s : null;
+  }, { passive: false });
+  const endK = () => {
+    if (!kd) return;
+    const { on, id, to, c } = kd; kd = null;
+    c.classList.remove('lift'); document.body.classList.remove('dragging');
+    $('board').querySelectorAll('.kover').forEach(x => x.classList.remove('kover'));
+    if (kghost) { kghost.remove(); kghost = null; }
+    if (!on) return;
+    kJust = true; setTimeout(() => kJust = false, 60);
+    const t = saved.find(x => x.id === id);
+    if (t && to && t.stage !== to) { setStage(t, to); store(); refresh(); }
+  };
+  document.addEventListener('pointerup', endK);
+  document.addEventListener('pointercancel', endK);
+  $('board').addEventListener('click', e => { if (kJust) return; const c = e.target.closest('.kcard'); if (c) openEdit(c.dataset.id); });
+  $('board').addEventListener('contextmenu', e => { const c = e.target.closest('.kcard'); if (!c) return; e.preventDefault(); openMenu(c.dataset.id, e.clientX, e.clientY); });
+  $('board').addEventListener('keydown', e => {
+    const c = e.target.closest('.kcard'); if (!c) return;
+    const t = saved.find(x => x.id === c.dataset.id); if (!t) return;
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openEdit(t.id); return; }
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      e.preventDefault();
+      const i = STAGES.findIndex(x => x.id === stageOf(t).id) + (e.key === 'ArrowRight' ? 1 : -1);
+      if (i < 0 || i >= STAGES.length) return;
+      setStage(t, STAGES[i].id); store(); refresh();
+      const n = $('board').querySelector(`.kcard[data-id="${CSS.escape(t.id)}"]`); if (n) n.focus();
+    }
+  });
+  // long-press a card on touch for the menu
+  let klp = null;
+  $('board').addEventListener('touchstart', e => { const c = e.target.closest('.kcard'); if (!c) return; const p = e.touches[0]; klp = setTimeout(() => { kJust = true; setTimeout(() => kJust = false, 400); openMenu(c.dataset.id, p.clientX, p.clientY); }, 550); }, { passive: true });
+  ['touchend', 'touchmove', 'touchcancel'].forEach(n => $('board').addEventListener(n, () => clearTimeout(klp), { passive: true }));
+
   $('nlist').addEventListener('click', e => { if (e.target.closest('a')) return; const c = e.target.closest('.ncard'); if (c) openNotes(c.dataset.id); });
   $('nlist').addEventListener('keydown', e => { if (e.target.closest('a')) return; const c = e.target.closest('.ncard'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openNotes(c.dataset.id); } });
   $('nlist').addEventListener('contextmenu', e => { const c = e.target.closest('.ncard'); if (!c) return; e.preventDefault(); openMenu(c.dataset.id, e.clientX, e.clientY); });
@@ -1879,6 +2049,8 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
   $('fullm').checked = fullMonth;
   $('fullm').addEventListener('change', () => { fullMonth = $('fullm').checked; pref('ttc2-full', fullMonth ? '1' : '0'); renderCal(); });
   $('sdates').checked = showDates;
+  $('q').addEventListener('input', applySearch);
+  $('q').addEventListener('keydown', e => { if (e.key === 'Escape' && $('q').value) { e.stopPropagation(); $('q').value = ''; applySearch(); } });
   $('sdates').addEventListener('change', () => { showDates = $('sdates').checked; pref('ttc2-dates', showDates ? '1' : '0'); renderList(); });
   const openPanel = mode => { closeMenu(); $('spanel').hidden = false; $('sbtn').setAttribute('aria-expanded', 'true'); renderPanel(mode); };
   const closePanel = () => { $('spanel').hidden = true; $('sbtn').setAttribute('aria-expanded', 'false'); };
@@ -2017,14 +2189,14 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
   $('expCsv').addEventListener('click', async () => {
     store();
     const keep = { saved, a: $('start').value, b: $('end').value };
-    const rows = [['Sprint', 'Sprint start', 'Sprint end', 'Code', 'Task', 'Hours', 'Days', 'Start', 'End', 'In calendar', 'Done', 'Notes']];
+    const rows = [['Sprint', 'Sprint start', 'Sprint end', 'Code', 'Task', 'Hours', 'Days', 'Start', 'End', 'In calendar', 'Stage', 'Notes']];
     try {
       sprints.forEach(x => {
         saved = x.tasks; $('start').value = x.start; $('end').value = x.end;
         const { segs } = layout();
         x.tasks.forEach(t => {
           const l = !t.off && segs[t.id] && segs[t.id].length ? segs[t.id] : null;
-          rows.push([x.name, x.start, x.end, t.code, t.name, t.h, +(t.h / DAY).toFixed(3), l ? l[0].k : '', l ? l[l.length - 1].k : '', t.off ? 'No' : 'Yes', t.done ? 'Yes' : 'No', t.notes]);
+          rows.push([x.name, x.start, x.end, t.code, t.name, t.h, +(t.h / DAY).toFixed(3), l ? l[0].k : '', l ? l[l.length - 1].k : '', t.off ? 'No' : 'Yes', stageOf(t).name, t.notes]);
         });
       });
     } finally { saved = keep.saved; $('start').value = keep.a; $('end').value = keep.b; }
