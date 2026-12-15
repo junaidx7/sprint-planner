@@ -243,6 +243,10 @@ li.off .chk{opacity:.6}
 .pf .mrow .ms{background:var(--acc);color:var(--bg);border-color:var(--acc);font-weight:600}
 .pf .mrow .ms:disabled{opacity:.4;cursor:default}
 .pf .mrow .del{color:var(--warn)}
+.pdel{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);margin-top:4px;padding-top:8px;font-size:12px;color:var(--mut)}
+.pdel .del{background:none;color:var(--warn);font-size:13px;font-weight:600;padding:0 10px;min-height:30px;flex:none}
+.pdel .del:hover{background:color-mix(in srgb,var(--warn) 10%,transparent)}
+.pdel .del.armed{background:var(--warn);color:#fff}
 .pf .mrow .del.armed{color:#fff;background:var(--warn);border-color:var(--warn)}
 .lnk{background:none;border:0;padding:0;min-height:0;color:var(--ink);text-decoration:underline;font-size:13px}
 .bar2{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px}
@@ -1485,7 +1489,8 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
       <div class="two"><div><label for="fStart">Start</label><input type="date" id="fStart"></div><div><label for="fEnd">End</label><input type="date" id="fEnd"></div></div>
       <p class="fm" id="fMeta"></p>
       <div class="sw" id="fSw" role="radiogroup" aria-label="Sprint border colour"><span>Border</span></div>
-      <div class="mrow">${!isNew && sprints.length > 1 ? '<button class="del" data-p="del">Delete</button>' : ''}<button data-p="back">Cancel</button><button class="ms" data-p="${isNew ? 'create' : 'save'}">${isNew ? 'Create sprint' : 'Save'}</button></div>
+      <div class="mrow"><button data-p="back">Cancel</button><button class="ms" data-p="${isNew ? 'create' : 'save'}">${isNew ? 'Create sprint' : 'Save'}</button></div>
+      ${isNew ? '' : `<div class="pdel"><button class="del" data-p="del">Delete sprint</button><span>${c.tasks.length ? 'Removes it and its ' + c.tasks.length + ' task' + (c.tasks.length === 1 ? '' : 's') : 'Removes this sprint'}</span></div>`}
     </div>`;
     $('fName').value = f.name; $('fStart').value = f.start; $('fEnd').value = f.end;
     let fc = f.color;
@@ -1522,14 +1527,15 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
       setViewTo(parse(v.start)); store(); closePanel(); refresh(); renderTabs();
     } else if (a === 'del') {
       if (!pArmed) {
-        b.textContent = 'Tap again'; b.classList.add('armed');
-        pArmed = setTimeout(() => { pArmed = null; b.textContent = 'Delete'; b.classList.remove('armed'); }, 3000);
+        b.textContent = 'Click again to delete'; b.classList.add('armed');
+        pArmed = setTimeout(() => { pArmed = null; b.textContent = 'Delete sprint'; b.classList.remove('armed'); }, 3000);
         return;
       }
       clearTimeout(pArmed); pArmed = null;
       const i = sprints.findIndex(x => x.id === curId);
       sprints.splice(i, 1);
-      curId = (sprints[i] || sprints[i - 1]).id;
+      if (!sprints.length) sprints = [mkSprint('Sprint 1')]; // the last sprint is replaced by an empty one
+      curId = (sprints[i] || sprints[i - 1] || sprints[0]).id;
       applySprint(); store(); closePanel(); render(); renderTabs();
     }
   });
