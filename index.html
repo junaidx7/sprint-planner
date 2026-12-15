@@ -25,7 +25,7 @@ button{font:inherit;min-height:44px;border-radius:10px;cursor:pointer;border:0;c
 @media(min-width:900px){.top{grid-template-columns:minmax(0,340px) minmax(0,1fr) minmax(0,260px)}}
 @media(min-width:1000px){.top{grid-template-columns:minmax(0,380px) minmax(0,1fr) minmax(0,280px)}}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .stat .k{font-size:13px;color:var(--mut)}
 .stat .v{font-size:clamp(22px,4vw,30px);font-weight:800;line-height:1.15;white-space:nowrap}
 .stat .d{font-size:13px;color:var(--mut)}
@@ -38,7 +38,8 @@ button{font:inherit;min-height:44px;border-radius:10px;cursor:pointer;border:0;c
 .cols{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
 @media(min-width:1000px){.cols{grid-template-columns:minmax(0,380px) minmax(0,1fr)}.cols section{margin:0}.left{position:sticky;top:16px}}
 .left{display:grid;gap:16px}.left section{margin:0}
-.cols.wide{grid-template-columns:minmax(0,1fr)}.cols.wide .left{display:none}
+.cols.v-cal,.cols.v-list{grid-template-columns:minmax(0,1fr)}.cols.v-cal .left,.cols.v-list .calsec{display:none}
+@media(min-width:1000px){.cols.v-list .left{position:static;grid-template-columns:minmax(0,380px) minmax(0,1fr);align-items:start}}
 #wide[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 /* tasks */
 ul{list-style:none;padding:0;margin:0}
@@ -101,7 +102,9 @@ li.edit .row{display:flex;gap:8px;width:100%;justify-content:flex-end}
 .day.in{background:var(--tint);border-color:var(--tintb)}
 .day.we{background:repeating-linear-gradient(135deg,var(--soft) 0 6px,transparent 6px 12px);color:var(--mut);cursor:default}
 .day.st,.day.en{box-shadow:inset 0 0 0 2px var(--acc)}
-.day.today .dn>span:first-child{color:var(--acc)}
+.hlt .day.today{box-shadow:inset 0 0 0 2px var(--ink)}
+.hlt .day.today .dn>span:first-child{background:var(--ink);color:var(--bg);border-radius:9px;padding:0 7px;margin-left:-2px}
+.hlt .day.today .dn>span:first-child::after{content:' · Today';font-weight:600}
 .day.full .dn small{color:var(--ink)}
 .day.ovr{box-shadow:inset 0 0 0 2px var(--warn)}
 .day.ovr .dn small{color:var(--warn);font-weight:600}
@@ -238,9 +241,17 @@ li.off .chk{opacity:.6}
 .pf .mrow .del{color:var(--warn)}
 .pf .mrow .del.armed{color:#fff;background:var(--warn);border-color:var(--warn)}
 .lnk{background:none;border:0;padding:0;min-height:0;color:var(--ink);text-decoration:underline;font-size:13px}
+.bar2{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.seg{display:inline-flex;gap:2px;padding:2px;border:1px solid var(--line);border-radius:10px;background:var(--soft)}
+.seg button{min-height:30px;padding:0 12px;font-size:13px;background:none;border-radius:8px;color:var(--mut)}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.hl{display:flex;align-items:center;gap:6px;margin:0;font-size:13px;color:var(--ink);cursor:pointer;white-space:nowrap}
+.hl input{width:16px;height:16px;min-height:0;margin:0;padding:0;accent-color:var(--ink)}
+.stat .v.nz{color:var(--warn)}
 @media(pointer:coarse){button{min-height:40px}.sb,.nb{min-width:40px}.ic{min-width:40px;min-height:40px}}
-@media(max-width:700px){:root{--hr:9px}.blk{padding:0;border-left-width:0;background:var(--c)}.blk b,.blk span{display:none}.blk.out{background:var(--warn)}.dn small{display:none}.day{padding:3px}.we .body{font-size:0}}
-@media(max-width:480px){.stats{gap:8px}.stat .v{font-size:22px}section{padding:10px}.cal{gap:2px}}
+@media(max-width:700px){.hlt .day.today .dn>span:first-child::after{content:''}:root{--hr:9px}.blk{padding:0;border-left-width:0;background:var(--c)}.blk b,.blk span{display:none}.blk.out{background:var(--warn)}.dn small{display:none}.day{padding:3px}.we .body{font-size:0}}
+@media(max-width:480px){.stats{gap:10px 8px;grid-template-columns:repeat(2,minmax(0,1fr))}.stat .v{font-size:22px}section{padding:10px}.cal{gap:2px}}
 @media(prefers-reduced-motion:reduce){.sb:active{transform:none}.bar i{transition:none}.blk.flash,li.flash{animation:none}}
 </style>
 </head>
@@ -258,10 +269,16 @@ li.off .chk{opacity:.6}
         <div class="stat"><div class="k">Capacity</div><div class="v" id="cH">–</div><div class="d" id="cD">Pick dates</div></div>
         <div class="stat"><div class="k">Tasks</div><div class="v" id="tH">0h</div><div class="d" id="tD">0 days</div></div>
         <div class="stat" id="rBox"><div class="k" id="rK">Remaining</div><div class="v" id="rH">–</div><div class="d" id="rD">&nbsp;</div></div>
+        <div class="stat"><div class="k">Not in calendar</div><div class="v" id="nC">0</div><div class="d" id="nD">tasks</div></div>
       </div>
       <div><div class="bar" id="bar"><i id="fill"></i></div><div class="cap" id="cap">&nbsp;</div></div>
     </div>
   </section>
+
+  <div class="bar2">
+    <div class="seg" role="group" aria-label="View" id="vseg"><button data-v="list">List</button><button data-v="cal">Calendar</button><button data-v="both">List + calendar</button></div>
+    <div class="seg" role="group" aria-label="Theme" id="tseg"><button data-t="auto">Auto</button><button data-t="light">Light</button><button data-t="dark">Dark</button></div>
+  </div>
 
   <div class="cols">
     <div class="left">
@@ -290,10 +307,10 @@ li.off .chk{opacity:.6}
       </section>
     </div>
 
-    <section>
+    <section class="calsec">
       <div class="hd">
         <div class="nav"><button class="nb" id="prev" aria-label="Previous month">‹</button><h2 id="calTitle">Calendar</h2><button class="nb" id="next" aria-label="Next month">›</button></div>
-        <div class="tools"><span class="hint" id="calHint"></span><button class="link" id="auto">Auto-arrange</button><button class="link" id="wide" aria-pressed="false">Full width</button></div>
+        <div class="tools"><span class="hint" id="calHint"></span><label class="hl"><input type="checkbox" id="hlt"> Highlight today</label><button class="link" id="auto">Auto-arrange</button></div>
       </div>
       <div class="cal" id="cal"></div>
       <div class="legend">
@@ -543,7 +560,10 @@ li.off .chk{opacity:.6}
     // hours on the calendar count against capacity; tasks taken off it are shown separately
     const all = saved.reduce((a, t) => a + (t.off ? 0 : t.h), 0);
     const offH = saved.reduce((a, t) => a + (t.off ? t.h : 0), 0);
-    $('tH').textContent = num(all) + 'h'; $('tD').textContent = days(all) + (offH ? ' · +' + num(offH) + 'h not in calendar' : '');
+    $('tH').textContent = num(all) + 'h'; $('tD').textContent = days(all);
+    const offN = saved.filter(t => t.off).length;
+    $('nC').textContent = offN; $('nC').classList.toggle('nz', offN > 0);
+    $('nD').textContent = offN ? (offN === 1 ? 'task · ' : 'tasks · ') + num(offH) + 'h' : 'all on the calendar';
     const wd = workDays(), rBox = $('rBox'), bar = $('bar');
     rBox.className = 'stat'; bar.className = 'bar';
     if (wd === null || wd === -1) {
@@ -734,14 +754,40 @@ li.off .chk{opacity:.6}
     if (blk) select(blk.dataset.id, 'cal');
   });
 
-  const setWide = on => {
-    document.querySelector('.cols').classList.toggle('wide', on);
-    $('wide').setAttribute('aria-pressed', on);
-    $('wide').textContent = on ? 'Show tasks' : 'Full width';
-    try { localStorage.setItem('ttc2-wide', on ? '1' : ''); } catch (e) {}
+  const pref = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
+  // list only / calendar only / both
+  const setView = v => {
+    if (!['list', 'cal', 'both'].includes(v)) v = 'both';
+    const c = document.querySelector('.cols');
+    c.classList.toggle('v-list', v === 'list'); c.classList.toggle('v-cal', v === 'cal');
+    $('vseg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
+    pref('ttc2-view', v);
+    if (v !== 'list') drawBorder();
   };
-  $('wide').addEventListener('click', () => setWide($('wide').getAttribute('aria-pressed') !== 'true'));
-  try { if (localStorage.getItem('ttc2-wide')) setWide(true); } catch (e) {}
+  $('vseg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setView(b.dataset.v); });
+  setView(pref('ttc2-view') || (pref('ttc2-wide') ? 'cal' : 'both'));
+  // auto follows the device; light and dark override it
+  const setTheme = t => {
+    if (!['auto', 'light', 'dark'].includes(t)) t = 'auto';
+    if (t === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', t);
+    $('tseg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t));
+    pref('ttc2-theme', t);
+  };
+  $('tseg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setTheme(b.dataset.t); });
+  setTheme(pref('ttc2-theme') || 'auto');
+  // highlight today, kept current past midnight
+  const setHl = on => {
+    $('hlt').checked = on; document.querySelector('.calsec').classList.toggle('hlt', on);
+    pref('ttc2-today', on ? '1' : '0');
+  };
+  $('hlt').addEventListener('change', () => {
+    setHl($('hlt').checked);
+    if ($('hlt').checked) { const t = new Date(); if (view && (t.getMonth() !== view.getMonth() || t.getFullYear() !== view.getFullYear())) { setViewTo(t); renderCal(); } }
+  });
+  setHl(pref('ttc2-today') === '1');
+  let lastDay = key(new Date());
+  setInterval(() => { const k = key(new Date()); if (k !== lastDay) { lastDay = k; renderCal(); } }, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && key(new Date()) !== lastDay) { lastDay = key(new Date()); renderCal(); } });
 
   $('auto').addEventListener('click', () => { saved.forEach(t => t.segs = null); store(); refresh(); });
   $('prev').addEventListener('click', () => { view.setMonth(view.getMonth() - 1); renderCal(); });
