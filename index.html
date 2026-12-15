@@ -685,6 +685,15 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
 #list li[data-id] .stb:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 #list li[data-id] .when{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 #list li[data-id] .code{margin-left:18px}
+/* stage tabs above the task list */
+.stabs{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 6px;padding:1px}
+.stabs::-webkit-scrollbar{display:none}
+.stabs button{flex:none;display:inline-flex;align-items:center;gap:5px;min-height:0;height:22px;padding:0 7px;border-radius:999px;background:none;color:var(--mut);font-size:11px;font-weight:500;white-space:nowrap;box-shadow:inset 0 0 0 1px var(--line)}
+.stabs button:hover{color:var(--ink);background:var(--soft)}
+.stabs button i{width:7px;height:7px;border-radius:50%;background:var(--sc2)}
+.stabs button span{font-variant-numeric:tabular-nums;opacity:.7}
+.stabs button[aria-pressed=true]{color:var(--ink);font-weight:600;background:color-mix(in srgb,var(--sc2,var(--ink)) 14%,var(--bg));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--sc2,var(--ink)) 45%,transparent)}
+@media(min-width:1000px){.cols>.left .stabs{position:sticky;top:36px;z-index:3;background:var(--bg);margin:-8px -14px 6px;padding:2px 14px 6px}}
 /* centered view tabs */
 .bar2{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center}
 .bar2 .vtabs{grid-column:2;max-width:100%;display:flex;gap:8px;align-items:center;min-width:0}.bar2 #vseg{min-width:0}#lseg{flex:none;margin-left:auto}.hd .hint:empty{display:none}#lseg[hidden]{display:none}
@@ -761,6 +770,7 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
     <div class="left">
       <section>
         <div class="lh"><h2>Tasks in this sprint</h2><div class="qbox"><svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="9" r="5.5"/><path d="M13.2 13.2 17 17"/></svg><input type="search" id="q" placeholder="Search tasks" aria-label="Search tasks by name, code, notes or stage" autocomplete="off"></div></div>
+        <div class="stabs" id="stabs" role="group" aria-label="Filter by stage"></div>
         <p class="qempty" id="qEmpty" hidden></p>
         <ul id="list"></ul>
         <button class="addtask" id="openNew">+ Add new task</button>
@@ -1148,13 +1158,25 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
   const setTotal = h => { h = Math.max(0, Math.min(h, 999 * DAY)); dd = Math.floor(h / DAY); hh = h % DAY; store(); renderEntry(); if (splitOn) splitSum(); };
 
   // keyword search: hide rows that do not match name, code, notes or stage
+  // stage tabs above the list: All, then one per stage with its count
+  let stFilter = null; // read from the saved choice on first use
+  const renderStabs = () => {
+    const n = id => saved.filter(t => stageOf(t).id === id).length;
+    if (stFilter === null) { const v = pref('ttc2-stf'); stFilter = STG[v] ? v : 'all'; }
+    if (stFilter !== 'all' && !STG[stFilter]) stFilter = 'all';
+    $('stabs').innerHTML = [{ id: 'all', name: 'All', c: '' }, ...STAGES].map(x => {
+      const k = x.id === 'all' ? saved.length : n(x.id);
+      return `<button data-stf="${x.id}" aria-pressed="${stFilter === x.id}"${x.c ? ` style="--sc2:${x.c}"` : ''}>${x.c ? '<i></i>' : ''}${esc(x.name)}<span>${k}</span></button>`;
+    }).join('');
+  };
   const applySearch = () => {
+    renderStabs();
     const q = ($('q').value || '').trim().toLowerCase(), words = q.split(/\s+/).filter(Boolean);
     let shown = 0;
     $('list').querySelectorAll('li[data-id]').forEach(li => {
       const t = saved[+li.dataset.i]; if (!t) return;
       const hay = (t.name + ' ' + t.code + ' ' + t.notes + ' ' + stageOf(t).name).toLowerCase();
-      const hit = words.every(w => hay.includes(w));
+      const hit = words.every(w => hay.includes(w)) && (stFilter === 'all' || stageOf(t).id === stFilter);
       li.classList.toggle('qhide', !hit); if (hit) shown++;
     });
     $('list').querySelectorAll('li.grp').forEach(g => {
@@ -1162,8 +1184,11 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
       while (n && !n.classList.contains('grp')) { if (n.matches('li[data-id]') && !n.classList.contains('qhide')) any = true; n = n.nextElementSibling; }
       g.classList.toggle('qhide', !any);
     });
-    $('qEmpty').hidden = !(words.length && !shown);
-    if (words.length && !shown) $('qEmpty').textContent = `No tasks match “${$('q').value.trim()}”.`;
+    const filtered = words.length || stFilter !== 'all';
+    $('qEmpty').hidden = !(filtered && !shown && saved.length);
+    if (filtered && !shown) $('qEmpty').textContent = words.length
+      ? `No ${stFilter !== 'all' ? STG[stFilter].name.toLowerCase() + ' ' : ''}tasks match “${$('q').value.trim()}”.`
+      : `No tasks in ${STG[stFilter].name}.`;
   };
   const renderList = () => { renderList1(); applySearch(); };
   const renderList1 = () => {
@@ -2063,6 +2088,7 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
     const r = b.getBoundingClientRect(); openMenu(t.id, r.left, r.bottom + 4);
   }, true);
   $('q').addEventListener('input', applySearch);
+  $('stabs').addEventListener('click', e => { const b = e.target.closest('[data-stf]'); if (!b) return; stFilter = b.dataset.stf; pref('ttc2-stf', stFilter); applySearch(); });
   $('q').addEventListener('keydown', e => { if (e.key === 'Escape' && $('q').value) { e.stopPropagation(); $('q').value = ''; applySearch(); } });
   $('sdates').addEventListener('change', () => { showDates = $('sdates').checked; pref('ttc2-dates', showDates ? '1' : '0'); renderList(); });
   const openPanel = mode => { closeMenu(); $('spanel').hidden = false; $('sbtn').setAttribute('aria-expanded', 'true'); renderPanel(mode); };
@@ -2270,7 +2296,7 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
   load(); renderTabs(); render();
 
   // inside Claude, keep the view choices in the viewer's own account too, so a refresh or a new version cannot reset them
-  const PREFS = ['ttc2-view', 'ttc2-cal', 'ttc2-theme', 'ttc2-today', 'ttc2-dates', 'ttc2-full'];
+  const PREFS = ['ttc2-view', 'ttc2-cal', 'ttc2-theme', 'ttc2-today', 'ttc2-dates', 'ttc2-full', 'ttc2-stf'];
   const prefObj = () => { const o = {}; PREFS.forEach(k => { const v = pref(k); if (v !== null) o[k] = String(v); }); return o; };
   let applying = false, cloudLast = '', cloudT = 0;
   const applyPrefs = d => {
