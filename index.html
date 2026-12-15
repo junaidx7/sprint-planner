@@ -487,6 +487,12 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
 .ntext{border-top-color:color-mix(in srgb,var(--line) 70%,transparent)}
 .ncard .code,.ninfo .code{background:none;border:0;padding:0;color:var(--mut);font-size:12px}
 @media(max-width:700px){.cal:not(.vert) .blk b{font-size:11px;-webkit-line-clamp:1}.cal:not(.vert) .blk span{display:none}.gear span{display:none}.sl1 .cap{margin-left:0;width:100%}.cal:not(.vert){grid-template-columns:repeat(5,minmax(0,1fr)) repeat(2,minmax(0,.5fr))}}
+/* task rows: divider and breathing room */
+#list li[data-id]{padding-top:12px;padding-bottom:12px;margin:0;border-radius:8px}
+#list li[data-id]{position:relative}
+#list li[data-id]+li[data-id]::before{content:'';position:absolute;left:6px;right:6px;top:0;height:1px;background:var(--line);pointer-events:none}
+#list li[data-id]:hover::before,#list li.sel::before,#list li[data-id]:hover+li[data-id]::before,#list li.sel+li[data-id]::before{opacity:0}
+#list li.grp{padding-top:16px}
 /* centered view tabs */
 .bar2{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center}
 .bar2 .vtabs{grid-column:2;max-width:100%;display:flex;gap:8px;align-items:center;min-width:0}.bar2 #vseg{min-width:0}#lseg{flex:none;margin-left:auto}.hd .hint:empty{display:none}#lseg[hidden]{display:none}
