@@ -573,6 +573,13 @@ li.grp small{display:block;font-size:11px;font-weight:400;color:var(--mut);margi
 #list li[data-id] .code::after{content:'·';margin-left:6px;font-weight:400}
 #list li[data-id] .when{grid-area:when}
 #list li[data-id] .n:not(:has(.when)) .code::after{content:none}
+/* minimal scrollbars: thin, no track, darker on hover */
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--mut) 40%,transparent) transparent}}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--mut) 40%,transparent);border-radius:6px}
+::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb,var(--mut) 70%,transparent)}
+::-webkit-scrollbar-corner{background:transparent}
 /* centered view tabs */
 .bar2{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center}
 .bar2 .vtabs{grid-column:2;max-width:100%;display:flex;gap:8px;align-items:center;min-width:0}.bar2 #vseg{min-width:0}#lseg{flex:none;margin-left:auto}.hd .hint:empty{display:none}#lseg[hidden]{display:none}
