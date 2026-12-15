@@ -581,6 +581,12 @@ li.grp small.over{color:var(--warn);font-weight:600}
 ::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--mut) 40%,transparent);border-radius:6px}
 ::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb,var(--mut) 70%,transparent)}
 ::-webkit-scrollbar-corner{background:transparent}
+/* dragging a task from the list */
+.ghost,.lghost{transition:none!important}
+.lghost{width:200px;height:auto;min-height:26px;padding:4px 8px;border-left:4px solid var(--c);display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px}
+.lghost b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:grabbing!important}
+@media(hover:hover){#list li[data-id]{cursor:grab}}
 /* centered view tabs */
 .bar2{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center}
 .bar2 .vtabs{grid-column:2;max-width:100%;display:flex;gap:8px;align-items:center;min-width:0}.bar2 #vseg{min-width:0}#lseg{flex:none;margin-left:auto}.hd .hint:empty{display:none}#lseg[hidden]{display:none}
@@ -1128,6 +1134,28 @@ li.grp small.over{color:var(--warn);font-weight:600}
     const nb = document.querySelector(`.blk[data-id="${CSS.escape(id)}"][data-k="${toK}"]`); if (nb) nb.focus({ preventScroll: true });
     return true;
   };
+  // a task dropped on a day starts there: that day takes what is free (or the task anyway, shown as over 8h if the day is full), then it fills free hours on the next working days
+  const placeTask = (id, k) => {
+    if (isWE(parse(k))) return false;
+    freeze();
+    const t = saved.find(x => x.id === id); if (!t) return false;
+    t.off = false;
+    const used = {};
+    saved.forEach(x => { if (x !== t && !x.off && x.segs) x.segs.forEach(q => { used[q.k] = (used[q.k] || 0) + q.h; }); });
+    t.segs = [];
+    let left = t.h, g = 0; const d = parse(k);
+    while (left > 0 && g++ < 3000) {
+      if (!isWE(d)) {
+        const kk = key(d), free = DAY - (used[kk] || 0);
+        const u = kk === k ? Math.min(left, free > 0 ? free : DAY) : free > 0 ? Math.min(free, left) : 0;
+        if (u > 0) { t.segs.push({ k: kk, h: u }); left -= u; }
+      }
+      d.setDate(d.getDate() + 1);
+    }
+    sel = id; flash = 'cal';
+    store(); refresh(); flash = '';
+    return true;
+  };
   const nextWorkDay = (k, dir) => { const d = parse(k); do d.setDate(d.getDate() + dir); while (isWE(d)); return key(d); };
 
   // ---- right-click / long-press menu on a calendar block ----
@@ -1444,31 +1472,68 @@ li.grp small.over{color:var(--warn);font-weight:600}
   ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => $('list').addEventListener(ev, () => clearTimeout(lp)));
   $('list').addEventListener('pointermove', e => { if (lp && (Math.abs(e.movementX) + Math.abs(e.movementY) > 6)) clearTimeout(lp); });
   $('list').addEventListener('click', e => { if (lpFired) { lpFired = false; e.stopImmediatePropagation(); } }, true);
-  let rd = null;
+  // dragging a task row: within the list it reorders; over a calendar day it starts the task there
+  let rd = null, rdJust = false, lghost = null;
   const clearDrop = () => $('list').querySelectorAll('.dropb,.dropa').forEach(x => x.classList.remove('dropb', 'dropa'));
   $('list').addEventListener('pointerdown', e => {
-    const g = e.target.closest('.grip'); if (!g || editing >= 0) return;
-    e.preventDefault();
-    const li = g.closest('li[data-id]');
-    rd = { li, from: +li.dataset.i, to: +li.dataset.i };
-    li.classList.add('lift');
-    try { g.setPointerCapture(e.pointerId); } catch (err) {}
+    if (editing >= 0 || e.button > 0) return;
+    const li = e.target.closest('li[data-id]'); if (!li) return;
+    const g = e.target.closest('.grip');
+    if (!g && (e.pointerType !== 'mouse' || e.target.closest('button,input,a'))) return;
+    if (g) e.preventDefault();
+    rd = { li, src: g || li, pid: e.pointerId, from: +li.dataset.i, to: +li.dataset.i, x: e.clientX, y: e.clientY, on: false, day: null };
   });
-  $('list').addEventListener('pointermove', e => {
-    if (!rd) return;
+  const rowsReorder = e => {
     const rows = [...$('list').querySelectorAll('li[data-id]')];
-    clearDrop();
     let to = rows.length - 1;
     for (let j = 0; j < rows.length; j++) { const r = rows[j].getBoundingClientRect(); if (e.clientY < r.top + r.height / 2) { to = j; break; } }
     const fromPos = rows.indexOf(rd.li);
     let target = to > fromPos ? to - 1 : to;
-    if (e.clientY > rows[rows.length - 1].getBoundingClientRect().bottom - rows[rows.length - 1].getBoundingClientRect().height / 2) target = rows.length - 1;
+    const last = rows[rows.length - 1].getBoundingClientRect();
+    if (e.clientY > last.bottom - last.height / 2) target = rows.length - 1;
     rd.to = +rows[target].dataset.i;
     if (target !== fromPos) rows[target].classList.add(target > fromPos ? 'dropa' : 'dropb');
-  });
-  const endReorder = () => { if (!rd) return; const { from, to, li } = rd; rd = null; li.classList.remove('lift'); clearDrop(); reorder(from, to); };
-  $('list').addEventListener('pointerup', endReorder);
-  $('list').addEventListener('pointercancel', () => { if (rd) { rd.li.classList.remove('lift'); clearDrop(); rd = null; } });
+  };
+  // keep scrolling a box while the pointer rests near its top or bottom edge
+  const edgeScroll = (box, y) => {
+    if (!box) return; const r = box.getBoundingClientRect(), m = 48;
+    if (y < r.top + m && y > r.top - 4) box.scrollTop -= Math.ceil((r.top + m - y) / 4);
+    else if (y > r.bottom - m && y < r.bottom + 4) box.scrollTop += Math.ceil((y - (r.bottom - m)) / 4);
+  };
+  document.addEventListener('pointermove', e => {
+    if (!rd) return;
+    if (!rd.on) {
+      if (Math.hypot(e.clientX - rd.x, e.clientY - rd.y) < 6) return;
+      rd.on = true; clearTimeout(lp); rd.li.classList.add('lift'); document.body.classList.add('dragging');
+      try { rd.src.setPointerCapture(rd.pid); } catch (err) {}
+      const t = saved[rd.from];
+      lghost = document.createElement('div'); lghost.className = 'blk ghost lghost'; lghost.style.setProperty('--c', col(t.ci));
+      lghost.innerHTML = `<b>${esc(t.name)}</b><span>${esc(num(t.h))}h</span>`;
+      document.body.appendChild(lghost);
+    }
+    e.preventDefault();
+    lghost.style.transform = `translate(${e.clientX + 12}px,${e.clientY - 14}px)`;
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    const day = el && el.closest('#cal .day');
+    clearDrop();
+    if (day !== hover) { clearHover(); hover = day; if (day) day.classList.add(day.classList.contains('we') ? 'nodrop' : 'drop'); }
+    rd.day = day && !day.classList.contains('we') ? day.dataset.k : null;
+    rd.to = rd.from;
+    if (!day && el && el.closest('#list')) rowsReorder(e);
+    edgeScroll(el && el.closest('.calsec') ? document.querySelector('.calsec') : el && el.closest('.left section'), e.clientY);
+  }, { passive: false });
+  const endRow = cancel => {
+    if (!rd) return;
+    const { on, from, to, li, day } = rd; rd = null;
+    li.classList.remove('lift'); clearDrop(); clearHover(); document.body.classList.remove('dragging');
+    if (lghost) { lghost.remove(); lghost = null; }
+    if (!on || cancel) return;
+    rdJust = true; setTimeout(() => rdJust = false, 60);
+    if (day) placeTask(saved[from].id, day); else reorder(from, to);
+  };
+  document.addEventListener('pointerup', () => endRow(false));
+  document.addEventListener('pointercancel', () => endRow(true));
+  $('list').addEventListener('click', e => { if (rdJust) { rdJust = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
   $('list').addEventListener('keydown', e => {
     const li = e.target.closest('li[data-id]');
     if (editing < 0 && li && e.target === li && e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) { e.preventDefault(); const i = +li.dataset.i; reorder(i, i + (e.key === 'ArrowUp' ? -1 : 1)); return; }

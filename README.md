@@ -14,6 +14,7 @@ Live: https://sprint-time-calculator-junaidx7s-projects.vercel.app
 - **Totals** — one line at the top: hours planned of the sprint capacity, hours left (or over by), % planned and hours done, with a progress bar. A red "not in calendar" tag appears only when some tasks are off the calendar. Hover a number for the same figure in days.
 - **Calendar** — each task is a block whose height matches its hours (8h fills a day). Tasks are laid out in order from the sprint start, skipping weekends. By default it shows only the sprint's weeks (plus any days with tasks spilling outside); "Show full month" in Settings brings back the month view with ‹ › arrows. Weekends are narrow grey columns.
   - Drag blocks to other days (mouse or touch); arrow keys move a focused block.
+  - Drag a task from the list onto a calendar day (Grid or Vertical; with a mouse drag the row, on touch use its ⋮⋮ handle) to start it there: it takes the free hours that day and fills free hours on the next working days. This also puts a "Not in calendar" task back. Dragging within the list still reorders.
   - Days over 8h get a red outline; blocks outside the sprint are marked red.
   - Blocks show the task name (and hours when tall enough); hover for the code, name and hours.
   - Right-click a block or a task in the list (long-press on touch) for a menu: Edit (opens the task pop-up), Mark done, Remove from calendar (it stays in the list as "Not in calendar"), Move to sprint, Delete.
