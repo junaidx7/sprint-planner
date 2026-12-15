@@ -489,7 +489,7 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
 /* unboxed top row with theme on the right */
 .tophd{padding:4px 2px 14px}
 .tophd .top{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"spk sum th";gap:12px 32px;align-items:center}
-.tophd .spk{grid-area:spk}.tophd .sum{grid-area:sum}.tophd #tseg{grid-area:th;align-self:center}
+.tophd .spk{grid-area:spk;min-width:min(200px,60vw)}.tophd .sum{grid-area:sum}.tophd #tseg{grid-area:th;align-self:center}
 @media(max-width:899px){.tophd .top{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"spk th" "sum sum"}}
 @media(prefers-reduced-motion:reduce){.sb:active{transform:none}.bar i{transition:none}.blk.flash,li.flash{animation:none}}
 </style>
@@ -1097,7 +1097,13 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
     if (blk) select(blk.dataset.id, 'cal');
   });
 
-  const pref = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
+  // view choices: browser storage, an in-memory copy if storage is blocked, and (inside Claude) the viewer's account
+  const memPref = {}; let syncPrefs = null;
+  const pref = (k, v) => {
+    if (v === undefined) { try { const x = localStorage.getItem(k); if (x !== null) return x; } catch (e) {} return k in memPref ? memPref[k] : null; }
+    memPref[k] = String(v); try { localStorage.setItem(k, v); } catch (e) {}
+    if (syncPrefs) syncPrefs();
+  };
   let fullMonth = pref('ttc2-full') === '1';
   // list only / calendar only / both
   const setView = v => {
@@ -1480,6 +1486,42 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
   });
 
   load(); renderTabs(); render();
+
+  // inside Claude, keep the view choices in the viewer's own account too, so a refresh or a new version cannot reset them
+  const PREFS = ['ttc2-view', 'ttc2-cal', 'ttc2-theme', 'ttc2-today', 'ttc2-dates', 'ttc2-full', 'ttc2-nonly'];
+  const prefObj = () => { const o = {}; PREFS.forEach(k => { const v = pref(k); if (v !== null) o[k] = String(v); }); return o; };
+  let applying = false, cloudLast = '', cloudT = 0;
+  const applyPrefs = d => {
+    PREFS.forEach(k => { if (typeof d[k] === 'string') { memPref[k] = d[k]; try { localStorage.setItem(k, d[k]); } catch (e) {} } });
+    setView(pref('ttc2-view') || 'both'); setLayout(pref('ttc2-cal'), false); setTheme(pref('ttc2-theme') || 'auto'); setHl(pref('ttc2-today') === '1');
+    showDates = pref('ttc2-dates') === '1'; $('sdates').checked = showDates;
+    fullMonth = pref('ttc2-full') === '1'; $('fullm').checked = fullMonth;
+    notesOnly = pref('ttc2-nonly') === '1'; $('nOnly').checked = notesOnly;
+    refresh();
+  };
+  const startCloud = async () => {
+    try {
+      if (!window.claude || typeof window.claude.use !== 'function') return false;
+      const [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
+      if (!db || !user) return true;
+      const id = await user.id(); if (!id) return true;
+      const ref = db.doc('data/users/' + id + '/prefs');
+      const snap = await ref.get();
+      if (snap.exists) { applying = true; try { applyPrefs(snap.data() || {}); } finally { applying = false; } }
+      else if (snap.metadata && snap.metadata.fromCache) return true; // not known yet: never overwrite what may be stored
+      cloudLast = snap.exists ? JSON.stringify(snap.data() || {}) : '';
+      syncPrefs = () => {
+        if (applying) return;
+        clearTimeout(cloudT);
+        cloudT = setTimeout(() => {
+          const o = prefObj(), j = JSON.stringify(o); if (j === cloudLast) return;
+          cloudLast = j; Promise.resolve(ref.set(o)).catch(() => { cloudLast = ''; });
+        }, 400);
+      };
+    } catch (e) {}
+    return true;
+  };
+  startCloud().then(ok => { if (!ok) addEventListener('load', () => startCloud(), { once: true }); });
 }
 </script>
 </body>
