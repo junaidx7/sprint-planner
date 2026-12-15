@@ -5,12 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sprint Time Calculator</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#111);--ink:light-dark(#171717,#f2f2f2);--mut:light-dark(#737373,#a3a3a3);--line:light-dark(#e8e8e8,#2a2a2a);--acc:light-dark(#171717,#f2f2f2);--warn:#d64545;--soft:light-dark(#f5f5f5,#1c1c1c);--tint:light-dark(#fafafa,#181818);--tintb:light-dark(#d9d9d9,#3a3a3a);--hr:18px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 0;overflow-x:clip}
 main{max-width:1440px;margin:0 auto;padding:clamp(20px,4vw,40px) clamp(12px,3vw,32px) 64px}
 h1{font-size:24px;font-weight:800;margin:0}
 .note{color:var(--mut);font-size:13px;margin:2px 0 20px}
@@ -355,6 +356,8 @@ li.grp.today-g{color:var(--acc)}
 .hlt .cal.vert .day.today .dn>span:first-child{align-self:flex-start;white-space:nowrap}
 .hlt .day.today .dn em{color:inherit;opacity:.75}
 @media(max-width:700px){.cal.vert .dn{width:64px;font-size:12px}.cal.vert .dn em{display:block;font-size:11px;margin:0}.cal.vert .day.we .dn em{display:inline;margin-right:3px}.vruler span{width:64px}.hlt .cal.vert .day.today .dn>span:first-child{white-space:normal;border-radius:7px;padding:1px 6px}.cal.vert .blk{padding:1px 4px;border-left-width:3px;background:color-mix(in srgb,var(--c) 26%,var(--bg))}.cal.vert .blk b{display:block;font-size:11px}.cal.vert .blk.out{background:color-mix(in srgb,var(--warn) 20%,var(--bg))}.cal.vert .dn small{display:block}.hlt .cal.vert .day.today .dn>span:first-child::after{content:''}}
+.stat .v,.tot .big,li .t,.dn small,.blk span,.sc input{font-variant-numeric:tabular-nums}
+h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
 @media(pointer:coarse){button{min-height:40px}.sb,.nb{min-width:40px}.ic{min-width:40px;min-height:40px}}
 @media(max-width:700px){.hlt .day.today .dn>span:first-child::after{content:''}:root{--hr:9px}.blk{padding:0;border-left-width:0;background:var(--c)}.blk b,.blk span{display:none}.blk.out{background:var(--warn)}.dn small{display:none}.day{padding:3px}.we .body{font-size:0}}
 @media(max-width:480px){.stats{gap:10px 8px;grid-template-columns:repeat(2,minmax(0,1fr))}.stat .v{font-size:22px}section{padding:10px}.cal{gap:2px}}
