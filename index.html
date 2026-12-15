@@ -619,6 +619,13 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
 .rmb small{font-size:12px;color:var(--mut)}
 .rmb[hidden]{display:none}
 #rmAll b{color:var(--warn)}
+.hrbtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.hrb{display:grid;gap:2px;align-content:start;text-align:left;padding:10px 12px;border-radius:10px;background:var(--soft);min-height:64px}
+.hrb:hover{background:var(--line)}
+.hrb:last-child{background:var(--ink);color:var(--bg)}
+.hrb:last-child small{color:color-mix(in srgb,var(--bg) 75%,transparent)}
+.hrb b{font-size:15px;font-weight:700}
+.hrb small{font-size:12px;color:var(--mut);line-height:1.35}
 /* centered view tabs */
 .bar2{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center}
 .bar2 .vtabs{grid-column:2;max-width:100%;display:flex;gap:8px;align-items:center;min-width:0}.bar2 #vseg{min-width:0}#lseg{flex:none;margin-left:auto}.hd .hint:empty{display:none}#lseg[hidden]{display:none}
@@ -722,6 +729,15 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
       <div class="nview" id="nView" title="Double-click to edit"></div>
       <textarea id="nText" rows="8" placeholder="Add notes for this task… Links like https://example.com become clickable."></textarea>
       <div class="actions"><button class="link" id="nClear">Clear notes</button><span class="nkey" id="nKey">Ctrl/⌘ + Enter saves</span><button class="link" id="nCancel">Cancel</button><button class="primary" id="nSave">Save</button><button class="primary" id="nEdit">Edit</button></div>
+    </section>
+  </dialog>
+
+  <dialog class="dlg rmd" id="hrDlg" aria-labelledby="hrT">
+    <section>
+      <div class="dh"><h2 id="hrT">How many hours?</h2><button class="ic" id="hrX" aria-label="Close">✕</button></div>
+      <p class="rmq" id="hrQ"></p>
+      <div class="hrbtns" id="hrOpts"></div>
+      <div class="actions"><span class="nkey" id="hrNote"></span><button class="link" id="hrCancel">Cancel</button></div>
     </section>
   </dialog>
 
@@ -1338,7 +1354,7 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
       const target = hover && hover.dataset.k;
       if (ghost) ghost.remove(); ghost = null;
       drag.b.classList.remove('lift'); clearHover();
-      if (target) moveSeg(drag.id, drag.from, target);
+      if (target) askMove(drag.id, drag.from, target);
     }
     drag = null;
   };
@@ -1502,6 +1518,68 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
     dd = 0; hh = 0; $('task').value = ''; setCode(''); store(); closeNew(); render();
     sel = null; select(nid, 'cal');
   });
+
+  // ---- dropping on a day asks how many hours to put there ----
+  let hrPick = null;
+  const dayName = k => parse(k).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
+  const hrs = n => num(n) + (n === 1 ? ' hour' : ' hours');
+  const closeHr = () => { const d = $('hrDlg'); if (d.open && d.close) d.close(); else d.removeAttribute('open'); hrPick = null; };
+  // opts: [{ h, label, hint }]; with a single option there is nothing to ask
+  const askHours = (title, q, note, opts, pick) => {
+    if (opts.length === 1) { pick(opts[0].h); return; }
+    hrPick = pick;
+    $('hrT').textContent = title; $('hrQ').textContent = q; $('hrNote').textContent = note;
+    $('hrOpts').innerHTML = opts.map(o => `<button class="hrb" data-h="${o.h}"><b>${esc(o.label)}</b>${o.hint ? `<small>${esc(o.hint)}</small>` : ''}</button>`).join('');
+    const d = $('hrDlg'); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+    $('hrOpts').querySelector('button:last-child').focus();
+  };
+  $('hrOpts').addEventListener('click', e => { const b = e.target.closest('[data-h]'); if (!b || !hrPick) return; const f = hrPick, h = +b.dataset.h; closeHr(); f(h); });
+  $('hrCancel').addEventListener('click', closeHr);
+  $('hrDlg').addEventListener('close', () => { hrPick = null; });
+  $('hrX').addEventListener('click', closeHr);
+  $('hrDlg').addEventListener('click', e => { if (e.target === $('hrDlg')) closeHr(); });
+  // put n of a task's hours on day k: first from its hours not in calendar, then from its latest days
+  const logHours = (id, k, n) => {
+    freeze();
+    const t = saved.find(x => x.id === id); if (!t) return;
+    if (t.off) { t.off = false; t.segs = []; }
+    if (!t.segs) t.segs = [];
+    const here = (t.segs.find(q => q.k === k) || { h: 0 }).h;
+    n = Math.min(n, t.h - here); if (n <= 0) return;
+    let rest = n - Math.min(unschedH(t), n);
+    for (let i = t.segs.length - 1; i >= 0 && rest > 0; i--) { const q = t.segs[i]; if (q.k === k) continue; const c = Math.min(q.h, rest); q.h -= c; rest -= c; }
+    t.segs = t.segs.filter(q => q.h > 0);
+    const ex = t.segs.find(q => q.k === k); if (ex) ex.h += n; else t.segs.push({ k, h: n });
+    t.segs.sort((a, b) => a.k < b.k ? -1 : 1);
+    sel = id; flash = 'cal'; store(); refresh(); flash = '';
+  };
+  // a task dragged from the list
+  const askDrop = (id, k) => {
+    const t = saved.find(x => x.id === id); if (!t || isWE(parse(k))) return;
+    const partial = !t.off && t.segs && unschedH(t) > 0, all = partial ? unschedH(t) : t.h;
+    const free = Math.max(0, DAY - (layout().byDay[k] || []).filter(c => c.id !== id).reduce((a, c) => a + c.h, 0));
+    const opts = [4, 8].filter(n => n < all).map(n => ({ h: n, label: hrs(n), hint: n === 4 ? 'Half a day' : 'A full day' }));
+    opts.push({ h: 'all', label: 'All ' + hrs(all), hint: all > free ? 'Continues on the next working days' : partial ? 'Everything not yet on the calendar' : 'The whole task on this day' });
+    const q = `${t.code ? t.code + ' · ' : ''}${t.name} has ${hrs(t.h)}${partial ? `, ${hrs(all)} not in calendar yet` : ''}.`;
+    const note = free >= DAY ? 'This day is free.' : free > 0 ? `This day has ${hrs(free)} free.` : 'This day is already full.';
+    askHours('How many hours on ' + dayName(k) + '?', q, note, opts, h => { if (h === 'all' || isNaN(h)) placeTask(id, k); else logHours(id, k, h); });
+  };
+  // a block moved to another day
+  const askMove = (id, from, to) => {
+    if (from === to || isWE(parse(to))) return;
+    const t = saved.find(x => x.id === id); if (!t) return;
+    const blk = (layout().byDay[from] || []).find(c => c.id === id); if (!blk) return;
+    const opts = [4, 8].filter(n => n < blk.h).map(n => ({ h: n, label: 'Move ' + hrs(n), hint: hrs(blk.h - n) + ' stay on ' + fmtD(parse(from)) }));
+    opts.push({ h: 'all', label: 'Move all ' + hrs(blk.h), hint: 'Nothing stays on ' + fmtD(parse(from)) });
+    askHours('Move to ' + dayName(to) + '?', `${t.code ? t.code + ' · ' : ''}${t.name} has ${hrs(blk.h)} on ${fmtD(parse(from))}.`, '', opts, h => {
+      if (h === 'all' || isNaN(h)) { moveSeg(id, from, to); return; }
+      freeze();
+      const q = t.segs.find(x => x.k === from); if (!q) return;
+      q.h -= h; const ex = t.segs.find(x => x.k === to); if (ex) ex.h += h; else t.segs.push({ k: to, h });
+      t.segs = t.segs.filter(x => x.h > 0).sort((a, b) => a.k < b.k ? -1 : 1);
+      sel = id; flash = 'cal'; store(); refresh(); flash = '';
+    });
+  };
 
   // ---- remove from calendar: only this day, or every day of the task ----
   let rmTask = null, rmDay = null;
@@ -1679,7 +1757,7 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
     if (lghost) { lghost.remove(); lghost = null; }
     if (!on || cancel) return;
     rdJust = true; setTimeout(() => rdJust = false, 60);
-    if (day) placeTask(saved[from].id, day); else reorder(from, to);
+    if (day) askDrop(saved[from].id, day); else reorder(from, to);
   };
   document.addEventListener('pointerup', () => endRow(false));
   document.addEventListener('pointercancel', () => endRow(true));

@@ -16,6 +16,7 @@ Live: https://sprint-time-calculator-junaidx7s-projects.vercel.app
   - Drag blocks to other days (mouse or touch); arrow keys move a focused block.
   - The task pop-up has an optional **Start** date (empty = next free time) and **Split across days…**: pick days and hours per day. If the days hold fewer hours than the task, the rest shows as "Xh not in calendar"; more hours make the task longer.
   - Removing a block of a task that spans several days (right-click → Remove from calendar) asks "Only this day" or "All days". Hours taken off stay on the task as not in calendar; "Put remaining Xh on the calendar" in the menu, or dragging the task onto a day, schedules them again.
+  - Dropping a task or block on a day asks how many hours to put there: 4 hours, 8 hours or all (only the options smaller than what is being placed are offered; with one option it just goes). From the list, 4 or 8 hours come first from the hours not in calendar, then from the task's latest days; "All" places everything from that day on. For a block, the hours not moved stay on their day.
   - Drag a task from the list onto a calendar day (Grid or Vertical; with a mouse drag the row, on touch use its ⋮⋮ handle) to start it there: it takes the free hours that day and fills free hours on the next working days. This also puts a "Not in calendar" task back. Dragging within the list still reorders.
   - Days over 8h get a red outline; blocks outside the sprint are marked red.
   - Blocks show the task name (and hours when tall enough); hover for the code, name and hours.
