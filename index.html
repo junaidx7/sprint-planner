@@ -179,7 +179,9 @@ li.done .t{color:var(--mut);text-decoration:line-through}
 .menu .mrow button:hover{border-color:var(--acc)}
 .menu .del{color:var(--warn)}
 .menu .mrow .ms{background:var(--acc);color:var(--bg);border-color:var(--acc)}
-.nrow{display:grid;grid-template-columns:minmax(0,110px) minmax(0,1fr);gap:8px}
+.nrow{display:grid;grid-template-columns:minmax(0,130px) minmax(0,1fr);gap:8px}
+#code{font:inherit;font-size:15px;min-height:34px;width:100%;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);box-shadow:var(--sh1)}
+.cadd{display:flex;gap:6px;align-items:center;margin-top:8px}.cadd[hidden]{display:none}.cadd input{flex:1}
 .code{display:inline-block;font-size:12px;font-weight:600;line-height:1.4;padding:0 6px;border-radius:5px;background:var(--soft);border:1px solid var(--line);color:var(--ink);margin-right:6px;white-space:nowrap;vertical-align:1px}
 li.done .code{color:var(--mut)}
 li.edit .ec{flex:0 0 100px}
@@ -578,7 +580,8 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
   <dialog class="dlg" id="ntDlg" aria-labelledby="ntT">
     <section>
       <div class="dh"><h2 id="ntT">New task</h2><button class="ic" id="ntX" aria-label="Close">✕</button></div>
-        <div class="nrow"><input id="code" placeholder="Code" autocomplete="off" aria-label="Task code"><input id="task" placeholder="Task name" autocomplete="off" aria-label="Task name"></div>
+        <div class="nrow"><select id="code" aria-label="Task code"></select><input id="task" placeholder="Task name" autocomplete="off" aria-label="Task name"></div>
+        <div class="cadd" id="cadd" hidden><input id="codeNew" placeholder="New code, e.g. DIST-" autocomplete="off" aria-label="New code" maxlength="20"><button class="link" id="codeX">Cancel</button><button class="primary" id="codeAdd">Add code</button></div>
         <div class="steppers">
           <div class="step">
             <span class="sl">Days</span>
@@ -606,6 +609,9 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
   const COLORS = ['#4f7cff','#f59e0b','#14b8a6','#a855f7','#f0507a','#0ea5e9','#84cc16','#f97316'];
   const SPRINT_COLORS = [['Black','#171717'],['Blue','#4f7cff'],['Purple','#a855f7'],['Pink','#f0507a'],['Orange','#f97316'],['Teal','#14b8a6'],['None','']];
   let sc = '#4f7cff', sprints = [], curId = null;
+  // task codes are shared by every sprint
+  const DEF_CODES = ['DIST-', 'IG-', 'DISA', 'DISP'];
+  let codes = DEF_CODES.slice();
   const DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
   const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   const $ = id => document.getElementById(id);
@@ -656,12 +662,36 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
     $('start').value = c.start; $('end').value = c.end;
     view = null; sel = null; editing = -1;
   };
+  // code dropdown: the shared list, the task's own code if it is not in the list, and "Add new code…"
+  let codePick = '';
+  const fillCodes = v => {
+    const list = codes.includes(v) || !v ? codes : [...codes, v];
+    $('code').innerHTML = '<option value="">No code</option>' + list.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('') + '<option value="__add_code__">+ Add new code…</option>';
+    $('code').value = v || ''; codePick = v || '';
+  };
+  const setCode = v => fillCodes(String(v || '').trim());
+  const codeVal = () => codePick;
+  const showAdd = on => { $('cadd').hidden = !on; if (on) { $('codeNew').value = ''; $('codeNew').focus(); } };
+  $('code').addEventListener('change', () => {
+    if ($('code').value === '__add_code__') { $('code').value = codePick; showAdd(true); return; }
+    codePick = $('code').value; showAdd(false); store();
+  });
+  const addCode = () => {
+    const v = $('codeNew').value.trim().slice(0, 20); if (!v) { $('codeNew').focus(); return; }
+    if (!codes.includes(v)) codes.push(v);
+    setCode(v); showAdd(false); store(); $('task').focus();
+  };
+  $('codeAdd').addEventListener('click', addCode);
+  $('codeX').addEventListener('click', () => { showAdd(false); $('code').focus(); });
+  $('codeNew').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addCode(); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); showAdd(false); $('code').focus(); } });
+  fillCodes('');
   const load = () => { try {
     const data = JSON.parse(localStorage.getItem('ttc3-data') || 'null');
     if (data && Array.isArray(data.sprints) && data.sprints.length) {
       sprints = data.sprints.filter(x => x && typeof x === 'object').map(x => ({ id: String(x.id || uid()), name: String(x.name || 'Sprint'),
         start: DATE.test(x.start) ? x.start : '', end: DATE.test(x.end) ? x.end : '', color: okColor(x.color) ? x.color : '#4f7cff', tasks: normTasks(x.tasks) }));
       curId = String(data.cur || '');
+      if (Array.isArray(data.codes)) codes = [...new Set(data.codes.filter(c => typeof c === 'string' && c.trim()).map(c => c.trim().slice(0, 20)))];
     } else {
       // first visit after the update: turn the single saved sprint into "Sprint 1"
       const s = JSON.parse(localStorage.getItem('ttc2-sprint') || '{}');
@@ -673,15 +703,16 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
   try {
     const d = JSON.parse(localStorage.getItem('ttc2-draft') || '{}');
     if (d.name) $('task').value = d.name;
-    if (d.code) $('code').value = d.code;
+    if (d.code) setCode(d.code);
     if (Number.isInteger(d.d) && d.d >= 0) dd = d.d;
     if (Number.isInteger(d.h) && d.h >= 0 && d.h < DAY) hh = d.h;
-  } catch (e) {} };
+  } catch (e) {}
+  setCode(codePick); };
   const store = () => {
     const c = cur(); c.start = $('start').value; c.end = $('end').value; c.color = sc; c.tasks = saved;
     try {
-    localStorage.setItem('ttc3-data', JSON.stringify({ sprints, cur: curId }));
-    if (dlgMode !== 'edit') localStorage.setItem('ttc2-draft', JSON.stringify({ name: $('task').value, code: $('code').value, d: dd, h: hh }));
+    localStorage.setItem('ttc3-data', JSON.stringify({ sprints, cur: curId, codes }));
+    if (dlgMode !== 'edit') localStorage.setItem('ttc2-draft', JSON.stringify({ name: $('task').value, code: codeVal(), d: dd, h: hh }));
   } catch (e) {} };
 
   const range = () => {
@@ -1195,9 +1226,9 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
   // edit uses the same pop-up; the new-task draft is put aside and restored afterwards
   const openEdit = id => {
     const t = saved.find(q => q.id === id); if (!t) return;
-    if (dlgMode !== 'edit') stash = { dd, hh, code: $('code').value, task: $('task').value };
+    if (dlgMode !== 'edit') stash = { dd, hh, code: codeVal(), task: $('task').value };
     dlgMode = 'edit'; editId = id;
-    $('code').value = t.code; $('task').value = t.name;
+    setCode(t.code); $('task').value = t.name;
     dd = Math.floor(t.h / DAY); hh = +(t.h - dd * DAY).toFixed(2);
     dlgLabels(); showDlg(); renderEntry(); $('task').focus(); $('task').select();
   };
@@ -1205,7 +1236,7 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
   const afterClose = () => {
     if (dlgMode === 'edit') {
       editBack = editId; dlgMode = 'new'; editId = null;
-      if (stash) { dd = stash.dd; hh = stash.hh; $('code').value = stash.code; $('task').value = stash.task; stash = null; }
+      if (stash) { dd = stash.dd; hh = stash.hh; setCode(stash.code); $('task').value = stash.task; stash = null; }
       dlgLabels(); renderEntry();
     }
   };
@@ -1223,8 +1254,7 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
   $('openNew').addEventListener('click', openNew);
   $('ntX').addEventListener('click', closeNew);
   $('ntDlg').addEventListener('click', e => { if (e.target === $('ntDlg')) closeNew(); });
-  $('reset').addEventListener('click', () => { if (dlgMode === 'edit') { closeNew(); return; } dd = 0; hh = 0; $('task').value = ''; $('code').value = ''; store(); renderEntry(); closeNew(); });
-  $('code').addEventListener('input', store);
+  $('reset').addEventListener('click', () => { if (dlgMode === 'edit') { closeNew(); return; } dd = 0; hh = 0; $('task').value = ''; setCode(''); store(); renderEntry(); closeNew(); });
   $('code').addEventListener('keydown', e => { if (e.key === 'Enter') $('save').click(); });
   $('task').addEventListener('input', store);
   $('task').addEventListener('keydown', e => { if (e.key === 'Enter') $('save').click(); });
@@ -1232,14 +1262,14 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
     const h = total(); if (!h) return;
     if (dlgMode === 'edit') {
       const t = saved.find(q => q.id === editId), id = editId;
-      if (t) applyEdit(t, $('task').value, h, $('code').value);
+      if (t) applyEdit(t, $('task').value, h, codeVal());
       closeNew(); store();
       if (t) { sel = null; select(id, 'cal'); }
       return;
     }
-    saved.push({ id: uid(), name: $('task').value.trim() || 'Untitled task', code: $('code').value.trim(), notes: '', h, segs: null, done: false, ci: nextColor() });
+    saved.push({ id: uid(), name: $('task').value.trim() || 'Untitled task', code: codeVal(), notes: '', h, segs: null, done: false, ci: nextColor() });
     const nid = saved[saved.length - 1].id;
-    dd = 0; hh = 0; $('task').value = ''; $('code').value = ''; store(); closeNew(); render();
+    dd = 0; hh = 0; $('task').value = ''; setCode(''); store(); closeNew(); render();
     sel = null; select(nid, 'cal');
   });
 
@@ -1511,7 +1541,7 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
     clearTimeout(armed); armed = null;
     try { ['ttc3-data', 'ttc2-saved', 'ttc2-sprint', 'ttc2-draft', 'ttc2-wide'].forEach(k => localStorage.removeItem(k)); } catch (e) {}
     sprints = [mkSprint('Sprint 1')]; curId = sprints[0].id; applySprint(); dd = 0; hh = 0;
-    $('task').value = ''; $('code').value = '';
+    codes = DEF_CODES.slice(); $('task').value = ''; setCode('');
     renderTabs();
     b.textContent = 'Cleared'; b.classList.remove('armed');
     setTimeout(() => { b.textContent = 'Clear saved data'; }, 1500);
