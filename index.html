@@ -181,7 +181,14 @@ li.done .t{color:var(--mut);text-decoration:line-through}
 .menu .mrow .ms{background:var(--acc);color:var(--bg);border-color:var(--acc)}
 .nrow{display:grid;grid-template-columns:minmax(0,130px) minmax(0,1fr);gap:8px}
 #code{font:inherit;font-size:15px;min-height:34px;width:100%;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);box-shadow:var(--sh1)}
-.crow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,120px);gap:8px}
+/* code field: prefix picker and digits in one box, like a phone number with a country code */
+.crow{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:8px;background:var(--bg);box-shadow:var(--sh1);overflow:hidden;transition:border-color .15s,box-shadow .15s}
+.crow:focus-within{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 14%,transparent)}
+.crow #code{flex:none;width:auto;field-sizing:content;min-width:88px;max-width:45%;border:0;border-radius:0;box-shadow:none;background:var(--soft);font-weight:600;padding:0 6px 0 10px;border-right:1px solid var(--line);cursor:pointer}
+.crow #code:focus{outline:none}
+.crow #codeNum{flex:1;border:0;border-radius:0;box-shadow:none;background:transparent;min-height:34px;letter-spacing:.02em}
+.crow #codeNum:focus{box-shadow:none;outline:none}
+.crow #codeNum:disabled{background:transparent}
 #codeNum{font-variant-numeric:tabular-nums}#codeNum:disabled{opacity:.45}
 .tname{margin-top:8px}
 .cadd{display:flex;gap:6px;align-items:center;margin-top:8px}.cadd[hidden]{display:none}.cadd input{flex:1}
@@ -632,7 +639,7 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
   <dialog class="dlg" id="ntDlg" aria-labelledby="ntT">
     <section>
       <div class="dh"><h2 id="ntT">New task</h2><button class="ic" id="ntX" aria-label="Close">✕</button></div>
-        <div class="crow"><select id="code" aria-label="Code prefix"></select><input id="codeNum" inputmode="numeric" autocomplete="off" placeholder="9999" maxlength="8" aria-label="Code number"></div>
+        <div class="crow" role="group" aria-label="Task code"><select id="code" aria-label="Code prefix"></select><input id="codeNum" inputmode="numeric" autocomplete="off" placeholder="9999" maxlength="8" aria-label="Code number"></div>
         <div class="cadd" id="cadd" hidden><input id="codeNew" placeholder="New code, e.g. DIST-" autocomplete="off" aria-label="New code" maxlength="20"><button class="link" id="codeX">Cancel</button><button class="primary" id="codeAdd">Add code</button></div>
         <input id="task" class="tname" placeholder="Task name" autocomplete="off" aria-label="Task name">
         <div class="steppers">
