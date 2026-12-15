@@ -26,7 +26,8 @@ Live: https://sprint-time-calculator-junaidx7s-projects.vercel.app
 - **Highlight** — click a task in the list to pulse its blocks on the calendar, and vice versa.
 - **Views** — List + calendar (default), List, Calendar or Notes tabs above the work area.
 - **Theme** — Auto / Light / Dark switch at the top right.
-- **Settings** — the Settings button next to the view tabs holds the calendar layout (Grid / Vertical), Show full month, Highlight today, Group by date, Auto-arrange, a colour key, help, and Clear saved data.
+- **Grid / Vertical** — a second tab group beside the view tabs, shown while the calendar is visible.
+- **Settings** — the Settings button next to the view tabs holds Show full month, Highlight today, Group by date, Auto-arrange, a colour key, help, and Clear saved data.
 - **Highlight today** — marks today's date on the calendar and keeps it current past midnight.
 - **Saved locally** — everything (including the view, theme and highlight-today choice) is kept in the browser's localStorage; "Clear saved data" erases it.
 

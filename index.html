@@ -483,9 +483,9 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
 @media(max-width:700px){.cal:not(.vert) .blk b{font-size:11px;-webkit-line-clamp:1}.cal:not(.vert) .blk span{display:none}.gear span{display:none}.sl1 .cap{margin-left:0;width:100%}.cal:not(.vert){grid-template-columns:repeat(5,minmax(0,1fr)) repeat(2,minmax(0,.5fr))}}
 /* centered view tabs */
 .bar2{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center}
-.bar2 #vseg{grid-column:2;max-width:100%}
+.bar2 .vtabs{grid-column:2;max-width:100%;display:flex;gap:8px;align-items:center;min-width:0}.bar2 #vseg{min-width:0}#lseg{flex:none}#lseg[hidden]{display:none}
 .bar2 .gk{grid-column:3;justify-self:end}
-@media(max-width:520px){.bar2{grid-template-columns:minmax(0,1fr) auto}.bar2 #vseg{grid-column:1;justify-self:center}.bar2 .gk{grid-column:2}}
+@media(max-width:700px){.bar2{grid-template-columns:minmax(0,1fr) auto}.bar2 .vtabs{grid-column:1;justify-self:center;flex-wrap:wrap;justify-content:center}.bar2 .gk{grid-column:2;align-self:start}}@media(max-width:520px){.bar2 .gk{grid-column:2}}
 /* unboxed top row with theme on the right */
 .tophd{padding:4px 2px 14px}
 .tophd .top{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"spk sum th";gap:12px 32px;align-items:center}
@@ -513,11 +513,10 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
   </header>
 
   <div class="bar2">
-    <div class="seg" role="group" aria-label="View" id="vseg"><button data-v="both">List + calendar</button><button data-v="list">List</button><button data-v="cal">Calendar</button><button data-v="notes">Notes</button></div>
+    <div class="vtabs"><div class="seg" role="group" aria-label="View" id="vseg"><button data-v="both">List + calendar</button><button data-v="list">List</button><button data-v="cal">Calendar</button><button data-v="notes">Notes</button></div><div class="seg" role="group" aria-label="Calendar layout" id="lseg"><button data-l="grid">Grid</button><button data-l="vert">Vertical</button></div></div>
     <div class="gk">
       <button class="gear" id="gear" aria-haspopup="dialog" aria-expanded="false" aria-controls="gpanel" title="Settings"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M3 6h8M15 6h2M3 14h2M9 14h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/><circle cx="13" cy="6" r="2" stroke="currentColor" stroke-width="1.6" fill="none"/><circle cx="7" cy="14" r="2" stroke="currentColor" stroke-width="1.6" fill="none"/></svg><span>Settings</span></button>
       <div class="gpanel" id="gpanel" role="dialog" aria-label="Settings" hidden>
-        <div class="gs"><span class="gl">Calendar</span><div class="seg sm" role="group" aria-label="Calendar layout" id="lseg"><button data-l="grid">Grid</button><button data-l="vert">Vertical</button></div></div>
         <label class="hl"><input type="checkbox" id="fullm"> Show full month, not just the sprint</label>
         <label class="hl"><input type="checkbox" id="hlt"> Highlight today</label>
         <label class="hl"><input type="checkbox" id="sdates"> Group the task list by date</label>
@@ -1109,6 +1108,7 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
   const setView = v => {
     if (!['list', 'cal', 'both', 'notes'].includes(v)) v = 'both';
     const c = document.querySelector('.cols');
+    $('lseg').hidden = v === 'list' || v === 'notes';
     c.classList.toggle('v-list', v === 'list'); c.classList.toggle('v-cal', v === 'cal'); c.classList.toggle('v-notes', v === 'notes');
     $('vseg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
     pref('ttc2-view', v);
