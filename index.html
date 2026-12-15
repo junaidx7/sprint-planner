@@ -530,6 +530,49 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
 #list li[data-id]+li[data-id]::before{content:'';position:absolute;left:6px;right:6px;top:0;height:1px;background:var(--line);pointer-events:none}
 #list li[data-id]:hover::before,#list li.sel::before,#list li[data-id]:hover+li[data-id]::before,#list li.sel+li[data-id]::before{opacity:0}
 #list li.grp{padding-top:16px}
+/* ---- compact rows, compact top, page that does not scroll ---- */
+#list li[data-id]{gap:8px;padding-top:8px;padding-bottom:8px}
+#list .nm{font-size:14px;line-height:1.3}
+#list .code{font-size:10.5px;margin-bottom:0}
+#list .when{font-size:11.5px;line-height:1.35}
+#list li[data-id] .t{font-size:13px;min-width:34px;text-align:right}
+.nic{flex:none;display:grid;place-items:center;width:28px;height:28px;min-height:0;padding:0;border-radius:7px;background:none;color:var(--mut)}
+.nic:hover{background:var(--soft);color:var(--ink)}
+.nic.has{color:var(--ink)}
+.nic.has svg{color:var(--c)}
+@media(hover:hover){#list li[data-id] .nic:not(.has){opacity:0;transition:opacity .15s}#list li[data-id]:hover .nic,#list li[data-id]:focus-within .nic{opacity:1}}
+@media(hover:none){#list li[data-id]:not(.sel) .nic:not(.has){display:none}}
+li.grp{display:block;padding:12px 6px 2px}
+li.grp span{display:block;font-size:12px;font-weight:700;letter-spacing:.01em}
+li.grp small{display:block;font-size:11px;font-weight:400;color:var(--mut);margin-top:1px}
+.tophd{padding:0 2px 8px}
+.tophd .top{gap:8px 28px}
+.sbtn{min-height:38px;padding:3px 8px}
+.sbt b{font-size:15px}
+.sbt small{font-size:12px}
+.sl1{font-size:13px;gap:2px 8px}
+.sl1 b{font-size:20px}
+.sl1 .rl::before{margin-right:8px}
+.stats.sum{gap:5px}
+.sum .bar{height:5px}
+.nchip{font-size:11px;padding:0 7px}
+.bar2{margin-bottom:8px}
+@media(min-width:1000px){
+  body{overflow:hidden}
+  main{height:100vh;height:100dvh;display:flex;flex-direction:column;padding-top:12px;padding-bottom:12px}
+  main>.cols{flex:1;min-height:0;grid-template-rows:minmax(0,1fr);align-items:stretch}
+  .cols>.left{position:static;min-height:0;display:flex;flex-direction:column}
+  .cols>.left>section{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
+  .cols>.calsec,.cols>.notesec{min-height:0;overflow:auto;overscroll-behavior:contain}
+  .cols>.left .lh,.cols>.calsec .hd,.cols>.notesec .lh{position:sticky;top:-12px;z-index:4;background:var(--bg);margin:-12px -14px 8px;padding:12px 14px 8px}
+  .nosprint main{height:auto}
+}
+#list li[data-id] .n{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"nm nm" "code when";align-items:baseline}
+#list li[data-id] .nm{grid-area:nm}
+#list li[data-id] .code{grid-area:code;display:inline;font-size:11px;margin:0 6px 0 0}
+#list li[data-id] .code::after{content:'·';margin-left:6px;font-weight:400}
+#list li[data-id] .when{grid-area:when}
+#list li[data-id] .n:not(:has(.when)) .code::after{content:none}
 /* centered view tabs */
 .bar2{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center}
 .bar2 .vtabs{grid-column:2;max-width:100%;display:flex;gap:8px;align-items:center;min-width:0}.bar2 #vseg{min-width:0}#lseg{flex:none;margin-left:auto}.hd .hint:empty{display:none}#lseg[hidden]{display:none}
@@ -963,7 +1006,7 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
       if (!showDates) return '';
       const g = gkey(t); if (g === lastG) return '';
       lastG = g; const [a, b] = glabel(g);
-      return `<li class="grp${g === key(new Date()) ? ' today-g' : ''}" aria-hidden="true"><span>${esc(a)}</span><small>${esc(b)}</small></li>`;
+      return `<li class="grp${g === key(new Date()) ? ' today-g' : ''}" aria-hidden="true"><span>${esc(a)}</span>${b ? `<small>${esc(b)} filled</small>` : ''}</li>`;
     };
     $('list').innerHTML = saved.length ? saved.map((t, i) => head(t) + (i === editing
       ? `<li class="edit">
@@ -972,10 +1015,9 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
            <label class="ehl"><input id="eHours" type="number" inputmode="decimal" min="0.5" step="0.5" value="${esc(t.h)}" aria-label="Hours"> hours</label>
            <div class="row"><button class="link del" data-del="${i}">Delete</button><button class="link" data-cancel>Cancel</button><button class="save" data-save="${i}">Save</button></div>
          </li>`
-      : `<li data-id="${esc(t.id)}" data-i="${i}" tabindex="0" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" style="--c:${col(t.ci)}" class="${t.done ? 'done ' : ''}${t.off ? 'off ' : ''}${t.id === sel ? 'sel' + (flash === 'list' ? ' flash' : '') : ''}"><span class="grip" title="Drag to reorder" aria-hidden="true">⋮⋮</span><input type="checkbox" class="chk" data-done="${i}"${t.done ? ' checked' : ''} aria-label="Mark ${esc(t.name)} done"><span class="n">${t.code ? `<span class="code">${esc(t.code)}</span>` : ''}<span class="nm">${esc(t.name)}${t.notes ? '<i class="ndot" title="Has notes"></i>' : ''}</span>${when(t)}</span>
-           <span class="t" title="${esc(days(t.h))}">${esc(num(t.h))}h</span>
-           <button class="ic${t.notes ? ' has' : ''}" data-note="${i}" aria-label="${t.notes ? 'View notes for' : 'Add notes to'} ${esc(t.name)}">Notes</button>
-           <button class="ic" data-edit="${i}" aria-label="Edit ${esc(t.name)}">Edit</button></li>`)).join('')
+      : `<li data-id="${esc(t.id)}" data-i="${i}" tabindex="0" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" style="--c:${col(t.ci)}" class="${t.done ? 'done ' : ''}${t.off ? 'off ' : ''}${t.id === sel ? 'sel' + (flash === 'list' ? ' flash' : '') : ''}"><span class="grip" title="Drag to reorder" aria-hidden="true">⋮⋮</span><input type="checkbox" class="chk" data-done="${i}"${t.done ? ' checked' : ''} aria-label="Mark ${esc(t.name)} done"><span class="n">${t.code ? `<span class="code">${esc(t.code)}</span>` : ''}<span class="nm">${esc(t.name)}</span>${when(t)}</span>
+           <button class="nic${t.notes ? ' has' : ''}" data-note="${i}" title="${t.notes ? 'Notes' : 'Add notes'}" aria-label="${t.notes ? 'View notes for' : 'Add notes to'} ${esc(t.name)}"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3.5h7l3 3v10H5z"/><path d="M12 3.5v3h3M7.5 10h5M7.5 13h3.5"/></svg></button>
+           <span class="t" title="${esc(days(t.h))}">${esc(num(t.h))}h</span></li>`)).join('')
       : '<li class="empty">No tasks yet.</li>';
   };
 
