@@ -181,6 +181,9 @@ li.done .t{color:var(--mut);text-decoration:line-through}
 .menu .mrow .ms{background:var(--acc);color:var(--bg);border-color:var(--acc)}
 .nrow{display:grid;grid-template-columns:minmax(0,130px) minmax(0,1fr);gap:8px}
 #code{font:inherit;font-size:15px;min-height:34px;width:100%;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);box-shadow:var(--sh1)}
+.crow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,120px);gap:8px}
+#codeNum{font-variant-numeric:tabular-nums}#codeNum:disabled{opacity:.45}
+.tname{margin-top:8px}
 .cadd{display:flex;gap:6px;align-items:center;margin-top:8px}.cadd[hidden]{display:none}.cadd input{flex:1}
 .code{display:inline-block;font-size:12px;font-weight:600;line-height:1.4;padding:0 6px;border-radius:5px;background:var(--soft);border:1px solid var(--line);color:var(--ink);margin-right:6px;white-space:nowrap;vertical-align:1px}
 li.done .code{color:var(--mut)}
@@ -629,8 +632,9 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
   <dialog class="dlg" id="ntDlg" aria-labelledby="ntT">
     <section>
       <div class="dh"><h2 id="ntT">New task</h2><button class="ic" id="ntX" aria-label="Close">✕</button></div>
-        <div class="nrow"><select id="code" aria-label="Task code"></select><input id="task" placeholder="Task name" autocomplete="off" aria-label="Task name"></div>
+        <div class="crow"><select id="code" aria-label="Code prefix"></select><input id="codeNum" inputmode="numeric" autocomplete="off" placeholder="9999" maxlength="8" aria-label="Code number"></div>
         <div class="cadd" id="cadd" hidden><input id="codeNew" placeholder="New code, e.g. DIST-" autocomplete="off" aria-label="New code" maxlength="20"><button class="link" id="codeX">Cancel</button><button class="primary" id="codeAdd">Add code</button></div>
+        <input id="task" class="tname" placeholder="Task name" autocomplete="off" aria-label="Task name">
         <div class="steppers">
           <div class="step">
             <span class="sl">Days</span>
@@ -720,22 +724,33 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
     $('code').innerHTML = '<option value="">No code</option>' + list.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('') + '<option value="__add_code__">+ Add new code…</option>';
     $('code').value = v || ''; codePick = v || '';
   };
-  const setCode = v => fillCodes(String(v || '').trim());
-  const codeVal = () => codePick;
+  // a code is a prefix from the list plus digits, e.g. DIST- + 9999 = DIST-9999
+  const setCode = v => {
+    v = String(v || '').trim();
+    let pre = v, dig = '';
+    const known = codes.filter(c => v.startsWith(c) && /^\d*$/.test(v.slice(c.length))).sort((a, b) => b.length - a.length)[0];
+    if (known !== undefined) { pre = known; dig = v.slice(known.length); }
+    else { const m = v.match(/^(.*?)(\d+)$/); if (m && m[1]) { pre = m[1]; dig = m[2]; } }
+    fillCodes(pre); $('codeNum').value = dig; numState();
+  };
+  const numState = () => { $('codeNum').disabled = !codePick; if (!codePick) $('codeNum').value = ''; };
+  const codeVal = () => codePick ? codePick + $('codeNum').value.replace(/\D/g, '') : '';
+  $('codeNum').addEventListener('input', () => { const n = $('codeNum'), c = n.value.replace(/\D/g, ''); if (c !== n.value) n.value = c; store(); });
+  $('codeNum').addEventListener('keydown', e => { if (e.key === 'Enter') $('save').click(); });
   const showAdd = on => { $('cadd').hidden = !on; if (on) { $('codeNew').value = ''; $('codeNew').focus(); } };
   $('code').addEventListener('change', () => {
     if ($('code').value === '__add_code__') { $('code').value = codePick; showAdd(true); return; }
-    codePick = $('code').value; showAdd(false); store();
+    codePick = $('code').value; showAdd(false); numState(); store(); if (codePick) $('codeNum').focus();
   });
   const addCode = () => {
     const v = $('codeNew').value.trim().slice(0, 20); if (!v) { $('codeNew').focus(); return; }
     if (!codes.includes(v)) codes.push(v);
-    setCode(v); showAdd(false); store(); $('task').focus();
+    fillCodes(v); numState(); showAdd(false); store(); $('codeNum').focus();
   };
   $('codeAdd').addEventListener('click', addCode);
   $('codeX').addEventListener('click', () => { showAdd(false); $('code').focus(); });
   $('codeNew').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addCode(); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); showAdd(false); $('code').focus(); } });
-  fillCodes('');
+  fillCodes(''); numState();
   const normSprints = list => (Array.isArray(list) ? list : []).filter(x => x && typeof x === 'object').map(x => ({ id: String(x.id || uid()), name: String(x.name || 'Sprint'),
     start: DATE.test(x.start) ? x.start : '', end: DATE.test(x.end) ? x.end : '', color: okColor(x.color) ? x.color : '#4f7cff', tasks: normTasks(x.tasks) }));
   const normCodes = list => [...new Set(list.filter(c => typeof c === 'string' && c.trim()).map(c => c.trim().slice(0, 20)))];
@@ -759,7 +774,7 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
     if (Number.isInteger(d.d) && d.d >= 0) dd = d.d;
     if (Number.isInteger(d.h) && d.h >= 0 && d.h < DAY) hh = d.h;
   } catch (e) {}
-  setCode(codePick); };
+  setCode(codeVal()); };
   const store = () => {
     const c = cur(); c.start = $('start').value; c.end = $('end').value; c.color = sc; c.tasks = saved;
     try {
