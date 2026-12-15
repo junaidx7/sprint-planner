@@ -481,13 +481,18 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
 .ntext{border-top-color:color-mix(in srgb,var(--line) 70%,transparent)}
 .ncard .code,.ninfo .code{background:none;border:0;padding:0;color:var(--mut);font-size:12px}
 @media(max-width:700px){.cal:not(.vert) .blk b{font-size:11px;-webkit-line-clamp:1}.cal:not(.vert) .blk span{display:none}.gear span{display:none}.sl1 .cap{margin-left:0;width:100%}.cal:not(.vert){grid-template-columns:repeat(5,minmax(0,1fr)) repeat(2,minmax(0,.5fr))}}
+/* unboxed top row with theme on the right */
+.tophd{padding:4px 2px 14px}
+.tophd .top{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"spk sum th";gap:12px 32px;align-items:center}
+.tophd .spk{grid-area:spk}.tophd .sum{grid-area:sum}.tophd #tseg{grid-area:th;align-self:center}
+@media(max-width:899px){.tophd .top{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"spk th" "sum sum"}}
 @media(prefers-reduced-motion:reduce){.sb:active{transform:none}.bar i{transition:none}.blk.flash,li.flash{animation:none}}
 </style>
 </head>
 <body>
 <main>
 
-  <section>
+  <header class="tophd">
     <div class="top">
       <div class="spk">
         <button class="sbtn" id="sbtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="spanel"><i id="sdot"></i><span class="sbt"><b id="sN">Sprint 1</b><small id="sD"></small></span><span class="car" aria-hidden="true">▾</span></button>
@@ -498,15 +503,15 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
         <div class="sl1"><b id="tH">0h</b><span id="cH"></span><span class="rl" id="rH"></span><button class="nchip" id="nC" hidden></button><span class="cap" id="cap"></span></div>
         <div class="bar" id="bar"><i id="fill"></i></div>
       </div>
+      <div class="seg sm" role="group" aria-label="Theme" id="tseg"><button data-t="auto">Auto</button><button data-t="light">Light</button><button data-t="dark">Dark</button></div>
     </div>
-  </section>
+  </header>
 
   <div class="bar2">
     <div class="seg" role="group" aria-label="View" id="vseg"><button data-v="both">List + calendar</button><button data-v="list">List</button><button data-v="cal">Calendar</button><button data-v="notes">Notes</button></div>
     <div class="gk">
       <button class="gear" id="gear" aria-haspopup="dialog" aria-expanded="false" aria-controls="gpanel" title="Settings"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M3 6h8M15 6h2M3 14h2M9 14h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/><circle cx="13" cy="6" r="2" stroke="currentColor" stroke-width="1.6" fill="none"/><circle cx="7" cy="14" r="2" stroke="currentColor" stroke-width="1.6" fill="none"/></svg><span>Settings</span></button>
       <div class="gpanel" id="gpanel" role="dialog" aria-label="Settings" hidden>
-        <div class="gs"><span class="gl">Theme</span><div class="seg sm" role="group" aria-label="Theme" id="tseg"><button data-t="auto">Auto</button><button data-t="light">Light</button><button data-t="dark">Dark</button></div></div>
         <div class="gs"><span class="gl">Calendar</span><div class="seg sm" role="group" aria-label="Calendar layout" id="lseg"><button data-l="grid">Grid</button><button data-l="vert">Vertical</button></div></div>
         <label class="hl"><input type="checkbox" id="fullm"> Show full month, not just the sprint</label>
         <label class="hl"><input type="checkbox" id="hlt"> Highlight today</label>
