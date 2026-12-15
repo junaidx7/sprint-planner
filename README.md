@@ -21,7 +21,7 @@ Live: https://sprint-time-calculator-junaidx7s-projects.vercel.app
   - Coloured border around the sprint (colour picked in the sprint form).
   - Grid / Vertical switch: Vertical lists days top to bottom, each task on its own row, stacked under the day — as wide as its hours and starting where the previous task ends, like a timeline (full width with hours on phones); dragging, menus, highlighting and the sprint border work the same.
   - Auto-arrange (in Settings) resets manual moves.
-- **Notes** — every task can hold notes. The Notes button on a task row (or "Add/View notes" in the right-click menu) opens a pop-up with the task's details, a notes box, Save (Ctrl/⌘ + Enter) and Clear notes. The **Notes** tab shows every task in the sprint as a card — code and name as the title, then its hours, dates and notes — with an "Only tasks with notes" filter.
+- **Notes** — every task can hold notes. The Notes button on a task row (or "Add/View notes" in the right-click menu) opens a pop-up with the task's details, a notes box, Save (Ctrl/⌘ + Enter) and Clear notes. The **Notes** tab shows every task that has notes as a card — code and name as the title, then its hours, dates and notes — with an "Only tasks with notes" filter.
 - **Done** — tick a task to strike it through in the list and fade it on the calendar.
 - **Highlight** — click a task in the list to pulse its blocks on the calendar, and vice versa.
 - **Views** — List + calendar (default), List, Calendar or Notes tabs above the work area.

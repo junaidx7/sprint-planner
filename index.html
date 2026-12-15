@@ -554,7 +554,7 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
     </section>
 
     <section class="notesec" aria-labelledby="nsT">
-      <div class="lh"><div><h2 id="nsT">Notes</h2><p class="ncount" id="nCount"></p></div><label class="hl"><input type="checkbox" id="nOnly"> Only tasks with notes</label></div>
+      <div class="lh"><div><h2 id="nsT">Notes</h2><p class="ncount" id="nCount"></p></div></div>
       <div class="nlist" id="nlist"></div>
     </section>
   </div>
@@ -883,13 +883,12 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
     const a = parse(l[0].k), b = parse(l[l.length - 1].k);
     return l.length === 1 ? fmtD(a) : fmtD(a) + ' – ' + fmtD(b);
   };
-  let notesOnly = false;
   const renderNotes = () => {
     const { segs } = layout();
     const withN = saved.filter(t => t.notes.trim()).length;
     $('nsT').textContent = 'Notes · ' + cur().name;
-    $('nCount').textContent = saved.length ? withN + ' of ' + saved.length + ' task' + (saved.length === 1 ? '' : 's') + ' have notes' : '';
-    const list = notesOnly ? saved.filter(t => t.notes.trim()) : saved;
+    $('nCount').textContent = withN ? withN + (withN === 1 ? ' task has' : ' tasks have') + ' notes' : '';
+    const list = saved.filter(t => t.notes.trim());
     $('nlist').innerHTML = list.length ? list.map(t => {
       const w = whenTxt(t, segs);
       return `<article class="ncard${t.done ? ' done' : ''}" data-id="${esc(t.id)}" tabindex="0" role="button" aria-label="Notes for ${esc(t.name)}" style="--c:${col(t.ci)}">
@@ -897,7 +896,7 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
         <p class="nmeta">${esc(num(t.h))}h · ${esc(days(t.h))}${w ? ' · ' + esc(w) : ''}${t.done ? ' · Done' : ''}</p>
         <div class="ntext${t.notes.trim() ? '' : ' none'}">${t.notes.trim() ? esc(t.notes) : 'No notes yet — click to add'}</div>
       </article>`;
-    }).join('') : `<p class="empty">${saved.length ? 'No tasks have notes yet.' : 'No tasks in this sprint yet.'}</p>`;
+    }).join('') : `<p class="empty">${saved.length ? 'No notes yet. Use the Notes button on a task, or right-click it, to add one.' : 'No tasks in this sprint yet.'}</p>`;
   };
   const render = () => { if (editing < 0) syncOrder(); renderEntry(); renderList(); renderSummary(); renderCal(); renderNotes(); };
   const refresh = () => { if (editing < 0) syncOrder(); renderList(); renderSummary(); renderCal(); renderNotes(); };
@@ -1372,8 +1371,6 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
   $('nlist').addEventListener('click', e => { const c = e.target.closest('.ncard'); if (c) openNotes(c.dataset.id); });
   $('nlist').addEventListener('keydown', e => { const c = e.target.closest('.ncard'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openNotes(c.dataset.id); } });
   $('nlist').addEventListener('contextmenu', e => { const c = e.target.closest('.ncard'); if (!c) return; e.preventDefault(); openMenu(c.dataset.id, e.clientX, e.clientY); });
-  notesOnly = pref('ttc2-nonly') === '1'; $('nOnly').checked = notesOnly;
-  $('nOnly').addEventListener('change', () => { notesOnly = $('nOnly').checked; pref('ttc2-nonly', notesOnly ? '1' : '0'); renderNotes(); });
 
   let pmode = 'list';
   let showDates = pref('ttc2-dates') === '1';
@@ -1488,7 +1485,7 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
   load(); renderTabs(); render();
 
   // inside Claude, keep the view choices in the viewer's own account too, so a refresh or a new version cannot reset them
-  const PREFS = ['ttc2-view', 'ttc2-cal', 'ttc2-theme', 'ttc2-today', 'ttc2-dates', 'ttc2-full', 'ttc2-nonly'];
+  const PREFS = ['ttc2-view', 'ttc2-cal', 'ttc2-theme', 'ttc2-today', 'ttc2-dates', 'ttc2-full'];
   const prefObj = () => { const o = {}; PREFS.forEach(k => { const v = pref(k); if (v !== null) o[k] = String(v); }); return o; };
   let applying = false, cloudLast = '', cloudT = 0;
   const applyPrefs = d => {
@@ -1496,7 +1493,6 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
     setView(pref('ttc2-view') || 'both'); setLayout(pref('ttc2-cal'), false); setTheme(pref('ttc2-theme') || 'auto'); setHl(pref('ttc2-today') === '1');
     showDates = pref('ttc2-dates') === '1'; $('sdates').checked = showDates;
     fullMonth = pref('ttc2-full') === '1'; $('fullm').checked = fullMonth;
-    notesOnly = pref('ttc2-nonly') === '1'; $('nOnly').checked = notesOnly;
     refresh();
   };
   const startCloud = async () => {
