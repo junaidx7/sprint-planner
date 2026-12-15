@@ -491,6 +491,15 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
 .ntext{border-top-color:color-mix(in srgb,var(--line) 70%,transparent)}
 .ncard .code,.ninfo .code{background:none;border:0;padding:0;color:var(--mut);font-size:12px}
 @media(max-width:700px){.cal:not(.vert) .blk b{font-size:11px;-webkit-line-clamp:1}.cal:not(.vert) .blk span{display:none}.gear span{display:none}.sl1 .cap{margin-left:0;width:100%}.cal:not(.vert){grid-template-columns:repeat(5,minmax(0,1fr)) repeat(2,minmax(0,.5fr))}}
+/* no sprint: empty screen in the middle, sprint form centred over it */
+.nosp{display:none}
+.nosprint .nosp{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;min-height:60vh;background:none;border:0;box-shadow:none}
+.nosp h2{font-size:18px;color:var(--ink);margin:6px 0 0;font-weight:700}
+.nosp p{margin:0 0 10px;color:var(--mut);font-size:14px}
+.nosp .primary{min-height:38px;padding:0 18px}
+.nosp-ic{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:var(--bg);color:var(--mut);box-shadow:var(--sh1)}
+.nosprint .bar2,.nosprint .cols,.nosprint .tophd .sum,.nosprint .sbtn{display:none}
+.nosprint .spanel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;box-shadow:var(--sh3),0 0 0 100vmax var(--page)}
 /* vertical calendar: weekend as a labelled line */
 .wkd{display:flex;align-items:center;gap:12px;padding:6px 0;font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--ink);white-space:nowrap}
 .wkd::before,.wkd::after{content:'';flex:1;height:2px;border-radius:1px;background:var(--ink);opacity:.8}
@@ -530,6 +539,13 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
       <div class="seg sm" role="group" aria-label="Theme" id="tseg"><button data-t="auto">Auto</button><button data-t="light">Light</button><button data-t="dark">Dark</button></div>
     </div>
   </header>
+
+  <section class="nosp" aria-labelledby="nospT">
+    <div class="nosp-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></div>
+    <h2 id="nospT">No sprint saved</h2>
+    <p>Create a sprint with its dates to start planning tasks.</p>
+    <button class="primary" id="addFirst">+ Add sprint</button>
+  </section>
 
   <div class="bar2">
     <div class="vtabs"><div class="seg" role="group" aria-label="View" id="vseg"><button data-v="both">List + calendar</button><button data-v="list">List</button><button data-v="cal">Calendar</button><button data-v="notes">Notes</button></div></div>
@@ -667,7 +683,9 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
   };
   const okColor = c => typeof c === 'string' && SPRINT_COLORS.some(x => x[1] === c);
   const mkSprint = (name, start, end, color, tasks) => ({ id: uid(), name, start: start || '', end: end || '', color: okColor(color) ? color : '#4f7cff', tasks: tasks || [] });
-  const cur = () => sprints.find(x => x.id === curId) || sprints[0];
+  // with no sprint saved, an empty stand-in keeps the rest of the page working behind the empty screen
+  const NONE = { id: '', name: '', start: '', end: '', color: '#4f7cff', tasks: [] };
+  const cur = () => sprints.find(x => x.id === curId) || sprints[0] || (NONE.tasks = [], NONE);
   // put the current sprint's dates, colour and tasks into the page
   const applySprint = () => {
     const c = cur(); curId = c.id;
@@ -705,13 +723,12 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
         start: DATE.test(x.start) ? x.start : '', end: DATE.test(x.end) ? x.end : '', color: okColor(x.color) ? x.color : '#4f7cff', tasks: normTasks(x.tasks) }));
       curId = String(data.cur || '');
       if (Array.isArray(data.codes)) codes = [...new Set(data.codes.filter(c => typeof c === 'string' && c.trim()).map(c => c.trim().slice(0, 20)))];
-    } else {
+    } else if (!data && (localStorage.getItem('ttc2-sprint') || localStorage.getItem('ttc2-saved'))) {
       // first visit after the update: turn the single saved sprint into "Sprint 1"
       const s = JSON.parse(localStorage.getItem('ttc2-sprint') || '{}');
       sprints = [mkSprint('Sprint 1', DATE.test(s.start) ? s.start : '', DATE.test(s.end) ? s.end : '', s.color, normTasks(JSON.parse(localStorage.getItem('ttc2-saved') || '[]')))];
     }
   } catch (e) {}
-  if (!sprints.length) sprints = [mkSprint('Sprint 1')];
   applySprint();
   try {
     const d = JSON.parse(localStorage.getItem('ttc2-draft') || '{}');
@@ -1372,6 +1389,7 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
   // header button shows the current sprint
   const renderTabs = () => {
     const c = cur();
+    document.body.classList.toggle('nosprint', !sprints.length);
     $('sN').textContent = c.name; $('sD').textContent = span(c);
     $('sbtn').style.setProperty('--s', c.color || 'var(--line)');
     if (!$('spanel').hidden && pmode === 'list') renderPanel('list');
@@ -1515,7 +1533,7 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
     if (b.dataset.s) { closePanel(); if (b.dataset.s !== curId) switchTo(b.dataset.s); $('sbtn').focus(); return; }
     const a = b.dataset.p; if (!a) return;
     if (a === 'new' || a === 'edit') { renderPanel(a); return; }
-    if (a === 'back') { renderPanel('list'); return; }
+    if (a === 'back') { if (sprints.length) renderPanel('list'); else closePanel(); return; }
     const pf = $('spanel').querySelector('.pf'), v = pf && pf.__get();
     if (a === 'create') {
       store();
@@ -1534,8 +1552,7 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
       clearTimeout(pArmed); pArmed = null;
       const i = sprints.findIndex(x => x.id === curId);
       sprints.splice(i, 1);
-      if (!sprints.length) sprints = [mkSprint('Sprint 1')]; // the last sprint is replaced by an empty one
-      curId = (sprints[i] || sprints[i - 1] || sprints[0]).id;
+      const nx = sprints[i] || sprints[i - 1]; curId = nx ? nx.id : null;
       applySprint(); store(); closePanel(); render(); renderTabs();
     }
   });
@@ -1562,7 +1579,7 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
     }
     clearTimeout(armed); armed = null;
     try { ['ttc3-data', 'ttc2-saved', 'ttc2-sprint', 'ttc2-draft', 'ttc2-wide'].forEach(k => localStorage.removeItem(k)); } catch (e) {}
-    sprints = [mkSprint('Sprint 1')]; curId = sprints[0].id; applySprint(); dd = 0; hh = 0;
+    sprints = []; curId = null; applySprint(); dd = 0; hh = 0;
     codes = DEF_CODES.slice(); $('task').value = ''; setCode('');
     renderTabs();
     b.textContent = 'Cleared'; b.classList.remove('armed');
@@ -1570,6 +1587,7 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
     render();
   });
 
+  $('addFirst').addEventListener('click', () => openPanel('new'));
   load(); renderTabs(); render();
 
   // inside Claude, keep the view choices in the viewer's own account too, so a refresh or a new version cannot reset them

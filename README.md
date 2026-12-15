@@ -6,7 +6,7 @@ Live: https://sprint-time-calculator-junaidx7s-projects.vercel.app
 
 ## Features
 
-- **Multiple sprints** — the top level. The sprint dropdown at the top lists every sprint; pick one to switch. "+ New sprint" opens a form where the name, start and end dates and border colour are set once (it suggests the working day after the latest sprint, with the same length). "Edit this sprint" corrects dates or deletes a sprint. "Delete sprint" at the bottom of Edit sprint removes the sprint and its tasks (click twice to confirm); deleting the only sprint leaves an empty "Sprint 1".
+- **Multiple sprints** — the top level. The sprint dropdown at the top lists every sprint; pick one to switch. "+ New sprint" opens a form where the name, start and end dates and border colour are set once (it suggests the working day after the latest sprint, with the same length). "Edit this sprint" corrects dates or deletes a sprint. "Delete sprint" at the bottom of Edit sprint removes the sprint and its tasks (click twice to confirm).
 - **Sprint capacity** — working days × 8h. Saturdays and Sundays are days off and count 0h.
 - **Tasks** — "+ Add new task" at the end of the list opens a pop-up for an optional code picked from a dropdown (DIST-, IG-, DISA, DISP to start; "+ Add new code…" adds more, and the list is shared by every sprint), a name, and a duration set with day/hour steppers (1 day = 8h).
 - **List order = calendar order** — the list is sorted by each task's first day on the calendar. Drag a row by its handle (or Alt+↑/↓) to move it up or down; the calendar re-packs from that point to match.
@@ -30,6 +30,7 @@ Live: https://sprint-time-calculator-junaidx7s-projects.vercel.app
 - **Settings** — the Settings button next to the view tabs holds Show full month, Highlight today, Group by date, Auto-arrange, a colour key, help, and Clear saved data.
 - **Highlight today** — marks today's date on the calendar and keeps it current past midnight.
 - **Saved locally** — everything (including the view, theme and highlight-today choice) is kept in the browser's localStorage; "Clear saved data" erases it.
+- **No sprint** — with no sprint saved (first visit, after Clear saved data, or after deleting the last sprint) the page shows "No sprint saved" with a "+ Add sprint" button that opens the new-sprint form.
 
 ## Run
 
