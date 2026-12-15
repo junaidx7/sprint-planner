@@ -39,7 +39,7 @@ button{font:inherit;min-height:44px;border-radius:10px;cursor:pointer;border:0;c
 @media(min-width:1000px){.cols{grid-template-columns:minmax(0,380px) minmax(0,1fr)}.cols section{margin:0}.left{position:sticky;top:16px}}
 .left{display:grid;gap:16px}.left section{margin:0}
 .cols.v-cal,.cols.v-list{grid-template-columns:minmax(0,1fr)}.cols.v-cal .left,.cols.v-list .calsec{display:none}
-@media(min-width:1000px){.cols.v-list .left{position:static;grid-template-columns:minmax(0,380px) minmax(0,1fr);align-items:start}}
+@media(min-width:1000px){.cols.v-list .left{position:static}}
 #wide[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 /* tasks */
 ul{list-style:none;padding:0;margin:0}
@@ -293,6 +293,27 @@ li.sel{box-shadow:inset 3px 0 0 var(--c),var(--sh1)}
 .legend i{box-shadow:var(--sh1)}
 @media(max-width:480px){.stat{padding:2px 8px}.stat+.stat{border-left:0}.stats{gap:12px 0}.stat:nth-child(even){border-left:1px solid var(--line)}}
 @media(prefers-reduced-motion:reduce){.blk:hover,.primary:not(:disabled):hover,.pa .pnew:hover,.pf .mrow .ms:not(:disabled):hover{transform:none}}
+.lh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.lh h2{margin:0}
+.addtask{width:100%;margin-top:10px;border:1px dashed var(--line);background:none;color:var(--mut);font-weight:600;min-height:40px}
+.addtask:hover{border-color:var(--acc);color:var(--ink);background:var(--soft)}
+.dlg{border:0;padding:0;background:transparent;color:var(--ink);width:min(460px,calc(100vw - 24px));max-width:none;overflow:visible}
+.dlg::backdrop{background:light-dark(rgba(20,20,24,.32),rgba(0,0,0,.6));backdrop-filter:blur(2px)}
+.dlg section{margin:0;padding:18px;box-shadow:var(--sh3)}
+.dlg[open] section{animation:dlgIn .18s ease-out}
+@keyframes dlgIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+.dh{display:flex;align-items:center;justify-content:space-between;margin:-4px -6px 10px 0}
+.dh h2{margin:0;font-size:16px;color:var(--ink);font-weight:700}
+.grip{flex:none;width:14px;align-self:stretch;display:grid;place-items:center;cursor:grab;touch-action:none;color:var(--mut);opacity:.5;font-size:12px;letter-spacing:-2px;user-select:none}
+li[data-id]:hover .grip{opacity:1}
+li.lift{opacity:.4}
+li.dropb{box-shadow:inset 0 2px 0 var(--acc)}
+li.dropa{box-shadow:inset 0 -2px 0 var(--acc)}
+li.grp{display:flex;justify-content:space-between;padding:12px 6px 4px;border-top:0;font-size:13px;font-weight:700;color:var(--ink)}
+li.grp small{font-weight:400;color:var(--mut)}
+li.grp+li{border-top:0}
+li.grp.today-g{color:var(--acc)}
+@media(prefers-reduced-motion:reduce){.dlg[open] section{animation:none}}
 @media(pointer:coarse){button{min-height:40px}.sb,.nb{min-width:40px}.ic{min-width:40px;min-height:40px}}
 @media(max-width:700px){.hlt .day.today .dn>span:first-child::after{content:''}:root{--hr:9px}.blk{padding:0;border-left-width:0;background:var(--c)}.blk b,.blk span{display:none}.blk.out{background:var(--warn)}.dn small{display:none}.day{padding:3px}.we .body{font-size:0}}
 @media(max-width:480px){.stats{gap:10px 8px;grid-template-columns:repeat(2,minmax(0,1fr))}.stat .v{font-size:22px}section{padding:10px}.cal{gap:2px}}
@@ -327,27 +348,9 @@ li.sel{box-shadow:inset 3px 0 0 var(--c),var(--sh1)}
   <div class="cols">
     <div class="left">
       <section>
-        <h2>New task</h2>
-        <div class="nrow"><input id="code" placeholder="Code" autocomplete="off" aria-label="Task code"><input id="task" placeholder="Task name" autocomplete="off" aria-label="Task name"></div>
-        <div class="steppers">
-          <div class="step">
-            <span class="sl">Days</span>
-            <div class="sc"><button class="sb" data-u="d" data-v="-1" aria-label="Remove a day">−</button><input id="dIn" type="number" inputmode="numeric" min="0" step="1" value="0" aria-label="Days"><button class="sb" data-u="d" data-v="1" aria-label="Add a day">+</button></div>
-          </div>
-          <div class="step">
-            <span class="sl">Hours</span>
-            <div class="sc"><button class="sb" data-u="h" data-v="-1" aria-label="Remove an hour">−</button><input id="hIn" type="number" inputmode="numeric" min="0" max="7" step="1" value="0" aria-label="Hours"><button class="sb" data-u="h" data-v="1" aria-label="Add an hour">+</button></div>
-          </div>
-        </div>
-        <div class="actions">
-          <div class="tot"><span class="big" id="big">0h</span> <span class="sub" id="sub">0 days</span></div>
-          <button class="link" id="reset">Clear</button>
-          <button class="primary" id="save" disabled>Add task</button>
-        </div>
-      </section>
-      <section>
-        <h2>Tasks in this sprint</h2>
+        <div class="lh"><h2>Tasks in this sprint</h2><label class="hl"><input type="checkbox" id="sdates"> Show dates</label></div>
         <ul id="list"></ul>
+        <button class="addtask" id="openNew">+ Add new task</button>
       </section>
     </div>
 
@@ -367,6 +370,28 @@ li.sel{box-shadow:inset 3px 0 0 var(--c),var(--sh1)}
       </div>
     </section>
   </div>
+
+  <dialog class="dlg" id="ntDlg" aria-labelledby="ntT">
+    <section>
+      <div class="dh"><h2 id="ntT">New task</h2><button class="ic" id="ntX" aria-label="Close">✕</button></div>
+        <div class="nrow"><input id="code" placeholder="Code" autocomplete="off" aria-label="Task code"><input id="task" placeholder="Task name" autocomplete="off" aria-label="Task name"></div>
+        <div class="steppers">
+          <div class="step">
+            <span class="sl">Days</span>
+            <div class="sc"><button class="sb" data-u="d" data-v="-1" aria-label="Remove a day">−</button><input id="dIn" type="number" inputmode="numeric" min="0" step="1" value="0" aria-label="Days"><button class="sb" data-u="d" data-v="1" aria-label="Add a day">+</button></div>
+          </div>
+          <div class="step">
+            <span class="sl">Hours</span>
+            <div class="sc"><button class="sb" data-u="h" data-v="-1" aria-label="Remove an hour">−</button><input id="hIn" type="number" inputmode="numeric" min="0" max="7" step="1" value="0" aria-label="Hours"><button class="sb" data-u="h" data-v="1" aria-label="Add an hour">+</button></div>
+          </div>
+        </div>
+        <div class="actions">
+          <div class="tot"><span class="big" id="big">0h</span> <span class="sub" id="sub">0 days</span></div>
+          <button class="link" id="reset">Cancel</button>
+          <button class="primary" id="save" disabled>Add task</button>
+        </div>
+    </section>
+  </dialog>
 
   <footer class="foot">
     <span>Saved automatically in this browser</span>
@@ -459,7 +484,7 @@ li.sel{box-shadow:inset 3px 0 0 var(--c),var(--sh1)}
   const layout = () => {
     const byDay = {}, segs = {};
     const put = (t, i, k, h) => {
-      (byDay[k] = byDay[k] || []).push({ id: t.id, i: t.ci, h, name: t.name, code: t.code, done: !!t.done });
+      (byDay[k] = byDay[k] || []).push({ id: t.id, i: t.ci, ord: i, h, name: t.name, code: t.code, done: !!t.done });
       (segs[t.id] = segs[t.id] || []).push({ k, h });
     };
     saved.forEach((t, i) => { if (t.segs && !t.off) t.segs.forEach(s => put(t, i, s.k, s.h)); });
@@ -480,6 +505,7 @@ li.sel{box-shadow:inset 3px 0 0 var(--c),var(--sh1)}
       });
     }
     Object.values(segs).forEach(l => l.sort((x, y) => x.k < y.k ? -1 : 1));
+    Object.values(byDay).forEach(l => l.sort((x, y) => x.ord - y.ord));
     return { byDay, segs };
   };
 
@@ -586,18 +612,30 @@ li.sel{box-shadow:inset 3px 0 0 var(--c),var(--sh1)}
       const txt = l.length === 1 ? fmtD(a) : fmtD(a) + ' – ' + fmtD(b);
       return `<span class="when${out ? ' bad' : ''}">${esc(txt)}${out ? ' · outside sprint' : ''}</span>`;
     };
-    $('list').innerHTML = saved.length ? saved.map((t, i) => i === editing
+    const byDayH = {};
+    Object.entries(layout().byDay).forEach(([k, l]) => byDayH[k] = l.reduce((a, c) => a + c.h, 0));
+    const gkey = t => t.off ? 'off' : segs[t.id] && segs[t.id][0] ? segs[t.id][0].k : 'none';
+    const glabel = g => g === 'off' ? ['Not in calendar', ''] : g === 'none' ? ['No dates yet', ''] :
+      [new Date(g + 'T00:00:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }) + (g === key(new Date()) ? ' · Today' : ''), num(byDayH[g] || 0) + 'h of 8h'];
+    let lastG = null;
+    const head = t => {
+      if (!showDates) return '';
+      const g = gkey(t); if (g === lastG) return '';
+      lastG = g; const [a, b] = glabel(g);
+      return `<li class="grp${g === key(new Date()) ? ' today-g' : ''}" aria-hidden="true"><span>${esc(a)}</span><small>${esc(b)}</small></li>`;
+    };
+    $('list').innerHTML = saved.length ? saved.map((t, i) => head(t) + (i === editing
       ? `<li class="edit">
            <input class="ec" id="eCode" value="${esc(t.code)}" placeholder="Code" aria-label="Task code">
            <input class="en" id="eName" value="${esc(t.name)}" aria-label="Task name">
            <label class="ehl"><input id="eHours" type="number" inputmode="decimal" min="0.5" step="0.5" value="${esc(t.h)}" aria-label="Hours"> hours</label>
            <div class="row"><button class="link" data-cancel>Cancel</button><button class="save" data-save="${i}">Save</button></div>
          </li>`
-      : `<li data-id="${esc(t.id)}" tabindex="0" style="--c:${col(t.ci)}" class="${t.done ? 'done ' : ''}${t.off ? 'off ' : ''}${t.id === sel ? 'sel' + (flash === 'list' ? ' flash' : '') : ''}"><input type="checkbox" class="chk" data-done="${i}"${t.done ? ' checked' : ''} aria-label="Mark ${esc(t.name)} done"><span class="n"><span class="nm">${t.code ? `<span class="code">${esc(t.code)}</span>` : ''}${esc(t.name)}</span>${when(t)}</span>
+      : `<li data-id="${esc(t.id)}" data-i="${i}" tabindex="0" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" style="--c:${col(t.ci)}" class="${t.done ? 'done ' : ''}${t.off ? 'off ' : ''}${t.id === sel ? 'sel' + (flash === 'list' ? ' flash' : '') : ''}"><span class="grip" title="Drag to reorder" aria-hidden="true">⋮⋮</span><input type="checkbox" class="chk" data-done="${i}"${t.done ? ' checked' : ''} aria-label="Mark ${esc(t.name)} done"><span class="n"><span class="nm">${t.code ? `<span class="code">${esc(t.code)}</span>` : ''}${esc(t.name)}</span>${when(t)}</span>
            <span class="t">${esc(num(t.h))}h<small>${esc(days(t.h))}</small></span>
            <button class="ic" data-edit="${i}" aria-label="Edit">Edit</button>
-           <button class="ic" data-del="${i}" aria-label="Delete">✕</button></li>`).join('')
-      : '<li class="empty">No tasks yet. Add one above.</li>';
+           <button class="ic" data-del="${i}" aria-label="Delete">✕</button></li>`)).join('')
+      : '<li class="empty">No tasks yet.</li>';
   };
 
   const renderSummary = () => {
@@ -627,8 +665,44 @@ li.sel{box-shadow:inset 3px 0 0 var(--c),var(--sh1)}
     $('cap').textContent = (cap ? Math.round(all / cap * 100) + '% of sprint planned' : 'No working days in this range') + (doneH ? ' · ' + num(doneH) + 'h done' : '');
   };
 
-  const render = () => { renderEntry(); renderList(); renderSummary(); renderCal(); };
-  const refresh = () => { renderList(); renderSummary(); renderCal(); };
+  // the list follows the calendar: first day used, then list position; tasks off the calendar go last
+  const syncOrder = () => {
+    const { segs } = layout();
+    const idx = new Map(saved.map((t, i) => [t.id, i]));
+    const k = t => t.off ? '9999' : segs[t.id] && segs[t.id][0] ? segs[t.id][0].k : '9998';
+    saved.sort((a, b) => { const ka = k(a), kb = k(b); return ka < kb ? -1 : ka > kb ? 1 : idx.get(a.id) - idx.get(b.id); });
+  };
+  const render = () => { if (editing < 0) syncOrder(); renderEntry(); renderList(); renderSummary(); renderCal(); };
+  const refresh = () => { if (editing < 0) syncOrder(); renderList(); renderSummary(); renderCal(); };
+  // moving a task up or down in the list re-packs the calendar from the earliest affected task
+  const reorder = (from, to) => {
+    if (from === to || from < 0 || to < 0 || from >= saved.length || to >= saved.length) return;
+    if (saved[from].off !== saved[to].off) return;
+    const { segs } = layout();
+    saved.forEach(t => { if (!t.off && !t.segs) t.segs = (segs[t.id] || []).map(x => ({ ...x })); });
+    const i0 = Math.min(from, to);
+    const [t] = saved.splice(from, 1); saved.splice(to, 0, t);
+    const tail = saved.slice(i0).filter(x => !x.off);
+    const firsts = tail.map(x => x.segs && x.segs[0] && x.segs[0].k).filter(Boolean).sort();
+    const startK = firsts[0] || $('start').value;
+    if (!startK) { store(); refresh(); return; }
+    tail.forEach(x => { x.segs = []; });
+    const used = {};
+    saved.forEach(x => { if (!x.off && x.segs) x.segs.forEach(q => { used[q.k] = (used[q.k] || 0) + q.h; }); });
+    const d = parse(startK);
+    tail.forEach(x => {
+      let left = x.h, g = 0;
+      while (left > 0 && g++ < 3000) {
+        if (!isWE(d)) {
+          const k = key(d), free = DAY - (used[k] || 0);
+          if (free > 0) { const u = Math.min(free, left); x.segs.push({ k, h: u }); used[k] = (used[k] || 0) + u; left -= u; if (left <= 0) break; }
+        }
+        d.setDate(d.getDate() + 1);
+      }
+    });
+    store(); refresh();
+    const li = document.querySelector(`li[data-id="${CSS.escape(t.id)}"]`); if (li) li.focus({ preventScroll: true });
+  };
 
   // ---- moving blocks ----
   const freeze = () => { const { segs } = layout(); saved.forEach(t => { if (!t.segs && !t.off) t.segs = (segs[t.id] || []).map(s => ({ ...s })); }); };
@@ -850,7 +924,12 @@ li.sel{box-shadow:inset 3px 0 0 var(--c),var(--sh1)}
     $(id).addEventListener('focus', e => e.target.select());
     $(id).addEventListener('keydown', e => { if (e.key === 'Enter') { typed(); $('save').click(); } });
   });
-  $('reset').addEventListener('click', () => { dd = 0; hh = 0; $('task').value = ''; $('code').value = ''; store(); renderEntry(); });
+  const openNew = () => { const d = $('ntDlg'); if (d.showModal) { if (!d.open) d.showModal(); } else d.setAttribute('open', ''); renderEntry(); $('code').focus(); };
+  const closeNew = () => { const d = $('ntDlg'); if (d.close) d.close(); else d.removeAttribute('open'); $('openNew').focus(); };
+  $('openNew').addEventListener('click', openNew);
+  $('ntX').addEventListener('click', closeNew);
+  $('ntDlg').addEventListener('click', e => { if (e.target === $('ntDlg')) closeNew(); });
+  $('reset').addEventListener('click', () => { dd = 0; hh = 0; $('task').value = ''; $('code').value = ''; store(); renderEntry(); closeNew(); });
   $('code').addEventListener('input', store);
   $('code').addEventListener('keydown', e => { if (e.key === 'Enter') $('save').click(); });
   $('task').addEventListener('input', store);
@@ -858,7 +937,9 @@ li.sel{box-shadow:inset 3px 0 0 var(--c),var(--sh1)}
   $('save').addEventListener('click', () => {
     const h = total(); if (!h) return;
     saved.push({ id: uid(), name: $('task').value.trim() || 'Untitled task', code: $('code').value.trim(), h, segs: null, done: false, ci: nextColor() });
-    dd = 0; hh = 0; $('task').value = ''; $('code').value = ''; store(); render(); $('code').focus();
+    const nid = saved[saved.length - 1].id;
+    dd = 0; hh = 0; $('task').value = ''; $('code').value = ''; store(); closeNew(); render();
+    sel = null; select(nid, 'cal');
   });
 
   // ---- edit / delete ----
@@ -892,15 +973,41 @@ li.sel{box-shadow:inset 3px 0 0 var(--c),var(--sh1)}
   });
   let lp = null, lpFired = false;
   $('list').addEventListener('pointerdown', e => {
-    const li = e.target.closest('li[data-id]'); if (!li || e.pointerType === 'mouse' || e.target.closest('button,input')) return;
+    const li = e.target.closest('li[data-id]'); if (!li || e.pointerType === 'mouse' || e.target.closest('button,input,.grip')) return;
     const x = e.clientX, y = e.clientY; lpFired = false; clearTimeout(lp);
     lp = setTimeout(() => { lpFired = true; openMenu(li.dataset.id, x, y); }, 550);
   });
   ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => $('list').addEventListener(ev, () => clearTimeout(lp)));
   $('list').addEventListener('pointermove', e => { if (lp && (Math.abs(e.movementX) + Math.abs(e.movementY) > 6)) clearTimeout(lp); });
   $('list').addEventListener('click', e => { if (lpFired) { lpFired = false; e.stopImmediatePropagation(); } }, true);
+  let rd = null;
+  const clearDrop = () => $('list').querySelectorAll('.dropb,.dropa').forEach(x => x.classList.remove('dropb', 'dropa'));
+  $('list').addEventListener('pointerdown', e => {
+    const g = e.target.closest('.grip'); if (!g || editing >= 0) return;
+    e.preventDefault();
+    const li = g.closest('li[data-id]');
+    rd = { li, from: +li.dataset.i, to: +li.dataset.i };
+    li.classList.add('lift');
+    try { g.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  $('list').addEventListener('pointermove', e => {
+    if (!rd) return;
+    const rows = [...$('list').querySelectorAll('li[data-id]')];
+    clearDrop();
+    let to = rows.length - 1;
+    for (let j = 0; j < rows.length; j++) { const r = rows[j].getBoundingClientRect(); if (e.clientY < r.top + r.height / 2) { to = j; break; } }
+    const fromPos = rows.indexOf(rd.li);
+    let target = to > fromPos ? to - 1 : to;
+    if (e.clientY > rows[rows.length - 1].getBoundingClientRect().bottom - rows[rows.length - 1].getBoundingClientRect().height / 2) target = rows.length - 1;
+    rd.to = +rows[target].dataset.i;
+    if (target !== fromPos) rows[target].classList.add(target > fromPos ? 'dropa' : 'dropb');
+  });
+  const endReorder = () => { if (!rd) return; const { from, to, li } = rd; rd = null; li.classList.remove('lift'); clearDrop(); reorder(from, to); };
+  $('list').addEventListener('pointerup', endReorder);
+  $('list').addEventListener('pointercancel', () => { if (rd) { rd.li.classList.remove('lift'); clearDrop(); rd = null; } });
   $('list').addEventListener('keydown', e => {
     const li = e.target.closest('li[data-id]');
+    if (editing < 0 && li && e.target === li && e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) { e.preventDefault(); const i = +li.dataset.i; reorder(i, i + (e.key === 'ArrowUp' ? -1 : 1)); return; }
     if (editing < 0 && li && e.target === li && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); select(li.dataset.id, 'list'); return; }
     if (editing < 0) return;
     if (e.key === 'Enter') commitEdit(editing);
@@ -945,6 +1052,9 @@ li.sel{box-shadow:inset 3px 0 0 var(--c),var(--sh1)}
   };
 
   let pmode = 'list';
+  let showDates = pref('ttc2-dates') === '1';
+  $('sdates').checked = showDates;
+  $('sdates').addEventListener('change', () => { showDates = $('sdates').checked; pref('ttc2-dates', showDates ? '1' : '0'); renderList(); });
   const openPanel = mode => { closeMenu(); $('spanel').hidden = false; $('sbtn').setAttribute('aria-expanded', 'true'); renderPanel(mode); };
   const closePanel = () => { $('spanel').hidden = true; $('sbtn').setAttribute('aria-expanded', 'false'); };
   const renderPanel = mode => {

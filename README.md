@@ -8,7 +8,9 @@ Live: https://sprint-time-calculator-junaidx7s-projects.vercel.app
 
 - **Multiple sprints** — the top level. The sprint dropdown at the top lists every sprint; pick one to switch. "+ New sprint" opens a form where the name, start and end dates and border colour are set once (it suggests the working day after the latest sprint, with the same length). "Edit this sprint" corrects dates or deletes a sprint.
 - **Sprint capacity** — working days × 8h. Saturdays and Sundays are days off and count 0h.
-- **Tasks** — add a task with an optional code (e.g. `PRJ-101`), a name, and a duration set with day/hour steppers (1 day = 8h).
+- **Tasks** — "+ Add new task" at the end of the list opens a pop-up for an optional code (e.g. `PRJ-101`), a name, and a duration set with day/hour steppers (1 day = 8h).
+- **List order = calendar order** — the list is sorted by each task's first day on the calendar. Drag a row by its handle (or Alt+↑/↓) to move it up or down; the calendar re-packs from that point to match.
+- **Show dates** — groups the list under date headings (with hours used that day), plus a "Not in calendar" group.
 - **Totals** — capacity, task hours on the calendar, remaining (or over by), and the number of tasks not in the calendar, with a progress bar and hours done.
 - **Calendar** — each task is a block whose height matches its hours (8h fills a day). Tasks are laid out in order from the sprint start, skipping weekends.
   - Drag blocks to other days (mouse or touch); arrow keys move a focused block.
