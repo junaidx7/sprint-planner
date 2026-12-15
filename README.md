@@ -30,7 +30,8 @@ Live: https://sprint-time-calculator-junaidx7s-projects.vercel.app
 - **Settings** — the Settings button next to the view tabs holds Show full month, Highlight today, Group by date, Auto-arrange, a colour key, help, and Clear saved data.
 - **Highlight today** — marks today's date on the calendar and keeps it current past midnight.
 - **Saved locally** — everything (including the view, theme and highlight-today choice) is kept in the browser's localStorage; "Clear saved data" erases it.
-- **No sprint** — with no sprint saved (first visit, after Clear saved data, or after deleting the last sprint) the page shows "No sprint saved" with a "+ Add sprint" button that opens the new-sprint form.
+- **No sprint** — with no sprint saved (first visit, after Clear saved data, or after deleting the last sprint) the page shows "No sprint saved" with a "+ Add sprint" button that opens the new-sprint form, plus "or import a backup".
+- **Export / import** — in Settings: "Export backup" saves a .json file with every sprint, task, note and the code list; "Export tasks (.csv)" saves one row per task (sprint, code, name, hours, days, calendar start/end, done, notes) for Excel or Google Sheets; "Import backup…" loads a .json backup and asks whether to add its sprints to yours or replace everything (replace needs a second click). Inside Claude, files are saved through Claude's download prompt.
 
 ## Run
 

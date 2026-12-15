@@ -423,7 +423,7 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
 .gear{display:flex;align-items:center;gap:6px;background:none;color:var(--mut);padding:0 10px;font-size:13px;min-height:34px}
 .gear:hover,.gear[aria-expanded=true]{background:var(--bg);color:var(--ink);box-shadow:var(--sh1)}
 .gpanel{position:absolute;z-index:56;right:0;top:calc(100% + 6px);width:min(320px,calc(100vw - 24px));background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh3);padding:12px;display:grid;gap:10px}
-.gpanel[hidden]{display:none}.gs{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px}
+.gpanel[hidden]{display:none}.gpanel{max-height:calc(100vh - 130px);overflow:auto;overscroll-behavior:contain}.gs{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px}
 .gl{color:var(--mut)}
 .gpanel .hl{white-space:normal}
 .gbtn{justify-self:start;background:var(--soft);font-size:13px;padding:0 12px;min-height:30px}
@@ -497,9 +497,20 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
 .nosp h2{font-size:18px;color:var(--ink);margin:6px 0 0;font-weight:700}
 .nosp p{margin:0 0 10px;color:var(--mut);font-size:14px}
 .nosp .primary{min-height:38px;padding:0 18px}
+.nosp-imp{font-size:13px;text-decoration:underline;text-underline-offset:2px}
 .nosp-ic{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:var(--bg);color:var(--mut);box-shadow:var(--sh1)}
 .nosprint .bar2,.nosprint .cols,.nosprint .tophd .sum,.nosprint .sbtn{display:none}
 .nosprint .spanel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;box-shadow:var(--sh3),0 0 0 100vmax var(--page)}
+/* settings: data */
+.gdata{display:grid;gap:8px}
+.gbtns{display:flex;flex-wrap:wrap;gap:6px}
+.gimp{display:grid;gap:8px;padding:10px;border-radius:10px;background:var(--soft);font-size:13px}
+.gimp[hidden]{display:none}
+.gimp p{margin:0;overflow-wrap:anywhere}
+.gimp .gbtn{background:var(--bg)}
+.gwarn{color:var(--warn)}
+.gwarn.armed{background:var(--warn)!important;color:#fff}
+#dataMsg.bad{color:var(--warn)}
 /* vertical calendar: weekend as a labelled line */
 .wkd{display:flex;align-items:center;gap:12px;padding:6px 0;font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--ink);white-space:nowrap}
 .wkd::before,.wkd::after{content:'';flex:1;height:2px;border-radius:1px;background:var(--ink);opacity:.8}
@@ -545,6 +556,7 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
     <h2 id="nospT">No sprint saved</h2>
     <p>Create a sprint with its dates to start planning tasks.</p>
     <button class="primary" id="addFirst">+ Add sprint</button>
+    <button class="link nosp-imp" id="impFirst">or import a backup</button>
   </section>
 
   <div class="bar2">
@@ -565,6 +577,14 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
           <span><i style="background:var(--warn)"></i>Outside sprint</span>
         </div>
         <p class="ghelp">1 day = 8h. Drag tasks to move them; right-click or long-press a task for edit, notes, done, remove from calendar or delete.</p>
+        <div class="gsep"></div>
+        <div class="gdata">
+          <span class="gl">Data</span>
+          <div class="gbtns"><button class="gbtn" id="expJson">Export backup</button><button class="gbtn" id="expCsv">Export tasks (.csv)</button><button class="gbtn" id="impBtn">Import backup…</button></div>
+          <input type="file" id="impFile" accept=".json,application/json" hidden>
+          <div class="gimp" id="impBox" hidden></div>
+          <p class="ghelp" id="dataMsg" role="status">A backup holds every sprint, task, note and code. Import it here or on another computer.</p>
+        </div>
         <div class="gsep"></div>
         <div class="gfoot"><span>Saved in this browser</span><button class="gdel" id="wipe">Clear saved data</button></div>
       </div>
@@ -716,13 +736,15 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
   $('codeX').addEventListener('click', () => { showAdd(false); $('code').focus(); });
   $('codeNew').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addCode(); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); showAdd(false); $('code').focus(); } });
   fillCodes('');
+  const normSprints = list => (Array.isArray(list) ? list : []).filter(x => x && typeof x === 'object').map(x => ({ id: String(x.id || uid()), name: String(x.name || 'Sprint'),
+    start: DATE.test(x.start) ? x.start : '', end: DATE.test(x.end) ? x.end : '', color: okColor(x.color) ? x.color : '#4f7cff', tasks: normTasks(x.tasks) }));
+  const normCodes = list => [...new Set(list.filter(c => typeof c === 'string' && c.trim()).map(c => c.trim().slice(0, 20)))];
   const load = () => { try {
     const data = JSON.parse(localStorage.getItem('ttc3-data') || 'null');
     if (data && Array.isArray(data.sprints) && data.sprints.length) {
-      sprints = data.sprints.filter(x => x && typeof x === 'object').map(x => ({ id: String(x.id || uid()), name: String(x.name || 'Sprint'),
-        start: DATE.test(x.start) ? x.start : '', end: DATE.test(x.end) ? x.end : '', color: okColor(x.color) ? x.color : '#4f7cff', tasks: normTasks(x.tasks) }));
+      sprints = normSprints(data.sprints);
       curId = String(data.cur || '');
-      if (Array.isArray(data.codes)) codes = [...new Set(data.codes.filter(c => typeof c === 'string' && c.trim()).map(c => c.trim().slice(0, 20)))];
+      if (Array.isArray(data.codes)) codes = normCodes(data.codes);
     } else if (!data && (localStorage.getItem('ttc2-sprint') || localStorage.getItem('ttc2-saved'))) {
       // first visit after the update: turn the single saved sprint into "Sprint 1"
       const s = JSON.parse(localStorage.getItem('ttc2-sprint') || '{}');
@@ -1588,6 +1610,107 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
   });
 
   $('addFirst').addEventListener('click', () => openPanel('new'));
+
+  // ---- export / import ----
+  const dataMsg = (t, bad) => { const m = $('dataMsg'); m.textContent = t; m.classList.toggle('bad', !!bad); };
+  // inside Claude a file is offered through the viewer; elsewhere the browser downloads it
+  const saveFile = async (filename, data, mime) => {
+    try {
+      if (window.claude && typeof window.claude.use === 'function') {
+        const dl = await window.claude.use('downloads');
+        if (dl) { await dl.save({ filename, data }); return 'saved'; }
+      }
+    } catch (e) {
+      const c = e && e.code;
+      if (c === 'declined') return 'declined';
+      if (c === 'host_unavailable') return 'Saving files is not possible in this app. Open the planner in a browser to export.';
+      if (c === 'rate_limited') return 'A save is already waiting for your answer.';
+      if (c && !['unavailable', 'not_granted', 'capability_disabled', 'capability_removed'].includes(c)) return 'The file could not be saved (' + c + ').';
+    }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([data], { type: mime })); a.download = filename;
+    document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+    return 'saved';
+  };
+  const stamp = () => key(new Date());
+  const report = (r, what) => dataMsg(r === 'saved' ? what + ' saved.' : r === 'declined' ? 'Export cancelled.' : r, r !== 'saved' && r !== 'declined');
+  $('expJson').addEventListener('click', async () => {
+    store();
+    const n = sprints.reduce((a, x) => a + x.tasks.length, 0);
+    const data = JSON.stringify({ app: 'sprint-planner', version: 1, exported: new Date().toISOString(), cur: curId, codes, sprints }, null, 2);
+    report(await saveFile('sprint-planner-backup-' + stamp() + '.json', data, 'application/json'), 'Backup with ' + sprints.length + ' sprint' + (sprints.length === 1 ? '' : 's') + ' and ' + n + ' task' + (n === 1 ? '' : 's'));
+  });
+  // one row per task, with the dates the calendar gives it
+  const csvCell = v => { let t = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return /[",\n\r]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+  $('expCsv').addEventListener('click', async () => {
+    store();
+    const keep = { saved, a: $('start').value, b: $('end').value };
+    const rows = [['Sprint', 'Sprint start', 'Sprint end', 'Code', 'Task', 'Hours', 'Days', 'Start', 'End', 'In calendar', 'Done', 'Notes']];
+    try {
+      sprints.forEach(x => {
+        saved = x.tasks; $('start').value = x.start; $('end').value = x.end;
+        const { segs } = layout();
+        x.tasks.forEach(t => {
+          const l = !t.off && segs[t.id] && segs[t.id].length ? segs[t.id] : null;
+          rows.push([x.name, x.start, x.end, t.code, t.name, t.h, +(t.h / DAY).toFixed(3), l ? l[0].k : '', l ? l[l.length - 1].k : '', t.off ? 'No' : 'Yes', t.done ? 'Yes' : 'No', t.notes]);
+        });
+      });
+    } finally { saved = keep.saved; $('start').value = keep.a; $('end').value = keep.b; }
+    const csv = '\ufeff' + rows.map(r => r.map(csvCell).join(',')).join('\r\n');
+    report(await saveFile('sprint-planner-tasks-' + stamp() + '.csv', csv, 'text/csv'), 'Spreadsheet with ' + (rows.length - 1) + ' task' + (rows.length === 2 ? '' : 's'));
+  });
+  let pending = null;
+  const impBox = $('impBox');
+  const closeImp = () => { pending = null; impBox.hidden = true; impBox.textContent = ''; $('impFile').value = ''; };
+  $('impBtn').addEventListener('click', () => { closeImp(); $('impFile').click(); });
+  $('impFile').addEventListener('change', async () => {
+    const f = $('impFile').files && $('impFile').files[0]; if (!f) return;
+    let data = null;
+    try { data = JSON.parse(await f.text()); } catch (e) {}
+    const list = data && normSprints(data.sprints);
+    if (!list || !list.length) { closeImp(); dataMsg('That file is not a Sprint Planner backup.', true); return; }
+    pending = { sprints: list, codes: Array.isArray(data.codes) ? normCodes(data.codes) : [], cur: String(data.cur || '') };
+    if (!sprints.length) { doImport('replace'); return; }
+    const n = list.reduce((a, x) => a + x.tasks.length, 0);
+    impBox.innerHTML = '';
+    const p = document.createElement('p');
+    p.textContent = '“' + f.name + '”: ' + list.length + ' sprint' + (list.length === 1 ? '' : 's') + ', ' + n + ' task' + (n === 1 ? '' : 's') + '.';
+    const row = document.createElement('div'); row.className = 'gbtns';
+    row.innerHTML = '<button class="gbtn" data-imp="add">Add to my sprints</button><button class="gbtn gwarn" data-imp="replace">Replace everything</button><button class="gbtn" data-imp="no">Cancel</button>';
+    impBox.append(p, row); impBox.hidden = false;
+    dataMsg(sprints.length ? 'Add keeps your sprints and adds these; Replace deletes yours first.' : 'Choose how to load it.');
+  });
+  let impArmed = null;
+  impBox.addEventListener('click', e => {
+    const b = e.target.closest('[data-imp]'); if (!b || !pending) return;
+    const a = b.dataset.imp;
+    if (a === 'no') { closeImp(); dataMsg('Import cancelled.'); return; }
+    if (a === 'replace' && sprints.length && !impArmed) {
+      b.textContent = 'Click again to replace'; b.classList.add('armed');
+      impArmed = setTimeout(() => { impArmed = null; b.textContent = 'Replace everything'; b.classList.remove('armed'); }, 3000);
+      return;
+    }
+    clearTimeout(impArmed); impArmed = null;
+    doImport(a);
+  });
+  const doImport = a => {
+    const inc = pending.sprints, n = inc.length;
+    if (a === 'replace') {
+      sprints = inc; codes = pending.codes.length ? pending.codes : DEF_CODES.slice();
+      curId = sprints.some(x => x.id === pending.cur) ? pending.cur : sprints[0].id;
+    } else {
+      store();
+      const ids = new Set(sprints.map(x => x.id));
+      inc.forEach(x => { if (ids.has(x.id)) x.id = uid(); ids.add(x.id); });
+      sprints = sprints.concat(inc);
+      codes = normCodes(codes.concat(pending.codes));
+      curId = inc[0].id;
+    }
+    closeImp(); applySprint(); store(); setCode(''); renderTabs(); render();
+    dataMsg((a === 'replace' ? 'Replaced with ' : 'Added ') + n + ' sprint' + (n === 1 ? '' : 's') + ' from the backup.');
+  };
+  $('impFirst').addEventListener('click', () => { closeImp(); $('impFile').click(); });
   load(); renderTabs(); render();
 
   // inside Claude, keep the view choices in the viewer's own account too, so a refresh or a new version cannot reset them
