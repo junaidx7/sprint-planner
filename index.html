@@ -249,6 +249,50 @@ li.off .chk{opacity:.6}
 .hl{display:flex;align-items:center;gap:6px;margin:0;font-size:13px;color:var(--ink);cursor:pointer;white-space:nowrap}
 .hl input{width:16px;height:16px;min-height:0;margin:0;padding:0;accent-color:var(--ink)}
 .stat .v.nz{color:var(--warn)}
+/* ---- elevation & polish ---- */
+:root{--page:light-dark(#f4f4f5,#0a0a0b);--bg:light-dark(#fff,#161617);--soft:light-dark(#f4f4f5,#1f1f21);--line:light-dark(#e7e7ea,#2a2a2d);--tint:light-dark(#fbfbfc,#1a1a1c);
+  --sh1:light-dark(0 1px 2px rgba(16,24,40,.05),0 1px 2px rgba(0,0,0,.5));
+  --sh2:light-dark(0 1px 2px rgba(16,24,40,.04),0 0 0 transparent),light-dark(0 4px 12px -2px rgba(16,24,40,.08),0 4px 14px -2px rgba(0,0,0,.55));
+  --sh3:0 1px 3px rgba(16,24,40,.08),0 16px 40px -8px light-dark(rgba(16,24,40,.22),rgba(0,0,0,.7))}
+body{background:var(--page)}
+section{background:var(--bg);border-color:var(--line);border-radius:14px;box-shadow:var(--sh1),0 2px 8px -4px light-dark(rgba(16,24,40,.06),rgba(0,0,0,.4))}
+input:not([type=checkbox]){box-shadow:var(--sh1);transition:border-color .15s,box-shadow .15s}
+input:not([type=checkbox]):focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 14%,transparent)}
+.sc input,.sc input:focus{box-shadow:none;border:0}
+button{transition:background-color .15s,border-color .15s,box-shadow .15s,transform .15s,color .15s}
+.primary,.save,.menu .mrow .ms,.pf .mrow .ms,.pa .pnew{box-shadow:0 1px 2px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.08)}
+.primary:not(:disabled):hover,.pa .pnew:hover,.pf .mrow .ms:not(:disabled):hover{transform:translateY(-1px);box-shadow:var(--sh2)}
+.sb,.nb,.tools .link,.foot .link,.menu .mrow button,.pf .mrow button,.pa button{box-shadow:var(--sh1)}
+.sb:not(:disabled):hover,.nb:hover{box-shadow:var(--sh2)}
+.step{background:var(--bg);box-shadow:var(--sh1)}
+.sbtn{box-shadow:var(--sh1)}
+.sbtn:hover{box-shadow:var(--sh2)}
+.spanel,.menu{box-shadow:var(--sh3);border-color:var(--line)}
+.tip{box-shadow:var(--sh3)}
+.seg{background:var(--soft);box-shadow:inset 0 1px 2px light-dark(rgba(16,24,40,.06),rgba(0,0,0,.4))}
+.seg button[aria-pressed=true]{box-shadow:0 1px 2px rgba(16,24,40,.1),0 1px 3px rgba(16,24,40,.08)}
+.stats{gap:0}
+.stat{padding:2px 16px}
+.stat+.stat{border-left:1px solid var(--line)}
+.stat .v{font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.bar{height:6px;background:var(--soft);box-shadow:inset 0 1px 1px light-dark(rgba(16,24,40,.06),rgba(0,0,0,.4))}
+.bar i{border-radius:3px}
+.cal{gap:5px}
+.day{border-radius:8px;border-color:var(--line);box-shadow:var(--sh1)}
+.day.in{background:var(--tint)}
+.day.we{box-shadow:none;border-color:transparent;background:repeating-linear-gradient(135deg,var(--soft) 0 5px,transparent 5px 10px)}
+.body{background:repeating-linear-gradient(to bottom,transparent 0 calc(var(--hr) * 2 - 1px),color-mix(in srgb,var(--line) 55%,transparent) calc(var(--hr) * 2 - 1px) calc(var(--hr) * 2))}
+.blk{border-radius:5px;box-shadow:0 1px 2px light-dark(rgba(16,24,40,.08),rgba(0,0,0,.45));transition:opacity .2s,transform .15s,box-shadow .15s}
+.blk:hover{transform:translateY(-1px);box-shadow:0 4px 10px -2px light-dark(rgba(16,24,40,.16),rgba(0,0,0,.6));position:relative;z-index:1}
+.blk.sel{box-shadow:0 0 0 2px var(--c),0 6px 14px -4px color-mix(in srgb,var(--c) 45%,transparent)}
+.ghost{box-shadow:0 18px 36px -8px rgba(0,0,0,.35);transform-origin:center}
+li[data-id]{border-radius:10px}
+li[data-id]:hover{background:var(--soft)}
+li.sel{box-shadow:inset 3px 0 0 var(--c),var(--sh1)}
+.code{background:var(--soft);border-color:var(--line)}
+.legend i{box-shadow:var(--sh1)}
+@media(max-width:480px){.stat{padding:2px 8px}.stat+.stat{border-left:0}.stats{gap:12px 0}.stat:nth-child(even){border-left:1px solid var(--line)}}
+@media(prefers-reduced-motion:reduce){.blk:hover,.primary:not(:disabled):hover,.pa .pnew:hover,.pf .mrow .ms:not(:disabled):hover{transform:none}}
 @media(pointer:coarse){button{min-height:40px}.sb,.nb{min-width:40px}.ic{min-width:40px;min-height:40px}}
 @media(max-width:700px){.hlt .day.today .dn>span:first-child::after{content:''}:root{--hr:9px}.blk{padding:0;border-left-width:0;background:var(--c)}.blk b,.blk span{display:none}.blk.out{background:var(--warn)}.dn small{display:none}.day{padding:3px}.we .body{font-size:0}}
 @media(max-width:480px){.stats{gap:10px 8px;grid-template-columns:repeat(2,minmax(0,1fr))}.stat .v{font-size:22px}section{padding:10px}.cal{gap:2px}}
