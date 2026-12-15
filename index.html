@@ -679,14 +679,12 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
 @media(min-width:1000px){.cols>.boardsec{min-height:0;overflow:auto;overscroll-behavior:contain}.cols>.boardsec .lh{position:sticky;top:-12px;z-index:4;background:var(--bg);margin:-12px -14px 8px;padding:12px 14px 8px}}
 #vseg button{white-space:nowrap}
 @media(max-width:520px){#vseg button{padding:0 9px;font-size:13px}}
-/* stage badge on task rows (replaces the checkbox) */
-#list li[data-id] .n{grid-template-columns:auto auto minmax(0,1fr);grid-template-areas:"nm nm nm" "st code when";column-gap:0}
-#list li[data-id] .stb{grid-area:st;align-self:center;display:inline-flex;align-items:center;gap:5px;min-height:0;height:20px;padding:0 8px 0 6px;margin:2px 8px 0 0;border-radius:999px;font-size:11px;font-weight:600;white-space:nowrap;color:var(--ink);background:color-mix(in srgb,var(--sc2) 16%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--sc2) 35%,transparent)}
-#list li[data-id] .stb::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--sc2)}
-#list li[data-id] .stb:hover{background:color-mix(in srgb,var(--sc2) 26%,transparent)}
-#list li[data-id] .nm{margin-bottom:1px}
-#list li.done .stb{text-decoration:none}
+/* stage dot before the task name (click for the stage menu) */
+#list li[data-id] .stb{display:inline-block;vertical-align:1px;width:10px;height:10px;min-height:0;padding:0;margin:0 8px 0 0;border-radius:50%;background:var(--sc2);box-shadow:0 0 0 3px color-mix(in srgb,var(--sc2) 20%,transparent);cursor:pointer;flex:none}
+#list li[data-id] .stb:hover{box-shadow:0 0 0 4px color-mix(in srgb,var(--sc2) 32%,transparent)}
+#list li[data-id] .stb:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 #list li[data-id] .when{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#list li[data-id] .code{margin-left:18px}
 /* centered view tabs */
 .bar2{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center}
 .bar2 .vtabs{grid-column:2;max-width:100%;display:flex;gap:8px;align-items:center;min-width:0}.bar2 #vseg{min-width:0}#lseg{flex:none;margin-left:auto}.hd .hint:empty{display:none}#lseg[hidden]{display:none}
@@ -1199,7 +1197,7 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
            <label class="ehl"><input id="eHours" type="number" inputmode="decimal" min="0.5" step="0.5" value="${esc(t.h)}" aria-label="Hours"> hours</label>
            <div class="row"><button class="link del" data-del="${i}">Delete</button><button class="link" data-cancel>Cancel</button><button class="save" data-save="${i}">Save</button></div>
          </li>`
-      : `<li data-id="${esc(t.id)}" data-i="${i}" tabindex="0" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" style="--c:${scol(t)}" class="${t.done ? 'done ' : ''}${t.off ? 'off ' : ''}${t.id === sel ? 'sel' + (flash === 'list' ? ' flash' : '') : ''}"><span class="grip" title="Drag to reorder" aria-hidden="true">⋮⋮</span><span class="n">${t.code ? `<span class="code">${esc(t.code)}</span>` : ''}<span class="nm">${esc(t.name)}</span>${when(t)}<button class="stb" data-stage="${i}" style="--sc2:${scol(t)}" aria-haspopup="menu" aria-label="Stage: ${esc(stageOf(t).name)}. Change stage">${esc(stageOf(t).name)}</button></span>
+      : `<li data-id="${esc(t.id)}" data-i="${i}" tabindex="0" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" style="--c:${scol(t)}" class="${t.done ? 'done ' : ''}${t.off ? 'off ' : ''}${t.id === sel ? 'sel' + (flash === 'list' ? ' flash' : '') : ''}"><span class="grip" title="Drag to reorder" aria-hidden="true">⋮⋮</span><span class="n">${t.code ? `<span class="code">${esc(t.code)}</span>` : ''}<span class="nm"><button class="stb" data-stage="${i}" style="--sc2:${scol(t)}" title="${esc(stageOf(t).name)}" aria-haspopup="menu" aria-label="Stage: ${esc(stageOf(t).name)}. Change stage"></button>${esc(t.name)}</span>${when(t)}</span>
            <button class="nic${t.notes ? ' has' : ''}" data-note="${i}" title="${t.notes ? 'Notes' : 'Add notes'}" aria-label="${t.notes ? 'View notes for' : 'Add notes to'} ${esc(t.name)}"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3.5h7l3 3v10H5z"/><path d="M12 3.5v3h3M7.5 10h5M7.5 13h3.5"/></svg></button>
            <span class="t" title="${esc(days(t.h))}">${esc(num(t.h))}h</span></li>`)).join('')
       : '<li class="empty">No tasks yet.</li>';
