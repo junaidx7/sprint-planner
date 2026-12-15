@@ -381,6 +381,10 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
 .nd .actions{flex-wrap:wrap}
 .nkey{margin-right:auto;font-size:12px;color:var(--mut)}
 #nClear{color:var(--warn)}
+.nview{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.55;padding:10px 12px;border-radius:10px;background:var(--cell,var(--soft));min-height:96px;max-height:min(50vh,420px);overflow:auto}
+.nview[hidden],#nText[hidden],#nSave[hidden],#nEdit[hidden]{display:none}
+.nview a,.ntext a{color:light-dark(#2357d9,#8ab4ff);text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
+.nview a:hover,.ntext a:hover{text-decoration-thickness:2px}
 #nClear.armed{color:#fff;background:var(--warn)}
 #list li[data-id] .ic.has{opacity:1}
 #list li[data-id] .ic.has::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--c);margin-right:5px;vertical-align:1px}
@@ -564,8 +568,9 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
       <div class="dh"><h2 id="nT">Notes</h2><button class="ic" id="nX" aria-label="Close">✕</button></div>
       <div class="ninfo" id="nInfo"></div>
       <label for="nText" class="nlab">Notes</label>
-      <textarea id="nText" rows="8" placeholder="Add notes for this task…"></textarea>
-      <div class="actions"><button class="link" id="nClear">Clear notes</button><span class="nkey">Ctrl/⌘ + Enter saves</span><button class="link" id="nCancel">Cancel</button><button class="primary" id="nSave">Save</button></div>
+      <div class="nview" id="nView" title="Double-click to edit"></div>
+      <textarea id="nText" rows="8" placeholder="Add notes for this task… Links like https://example.com become clickable."></textarea>
+      <div class="actions"><button class="link" id="nClear">Clear notes</button><span class="nkey" id="nKey">Ctrl/⌘ + Enter saves</span><button class="link" id="nCancel">Cancel</button><button class="primary" id="nSave">Save</button><button class="primary" id="nEdit">Edit</button></div>
     </section>
   </dialog>
 
@@ -605,6 +610,21 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
   const $ = id => document.getElementById(id);
   let dd = 0, hh = 0, saved = [], editing = -1, view = null, sel = null, flash = '', dlgMode = 'new', editId = null, stash = null, calMode = 'grid';
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  // notes text as HTML: escaped, with web addresses turned into links that open in a new tab
+  const linkify = s => {
+    let out = '', i = 0;
+    String(s).replace(/\b(?:https?:\/\/|www\.)[^\s<>"']+/gi, (m, off) => {
+      let u = m;
+      while (/[.,;:!?)\]}]$/.test(u)) {
+        if (u.endsWith(')') && (u.match(/\(/g) || []).length >= (u.match(/\)/g) || []).length) break;
+        u = u.slice(0, -1);
+      }
+      const href = /^www\./i.test(u) ? 'https://' + u : u;
+      out += esc(s.slice(i, off)) + `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(u)}</a>`;
+      i = off + u.length; return m;
+    });
+    return out + esc(String(s).slice(i));
+  };
   const num = n => Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
   const days = h => { const d = h / DAY; return num(d) + (d === 1 ? ' day' : ' days'); };
   const col = i => COLORS[((i % COLORS.length) + COLORS.length) % COLORS.length];
@@ -894,7 +914,7 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
       return `<article class="ncard${t.done ? ' done' : ''}" data-id="${esc(t.id)}" tabindex="0" role="button" aria-label="Notes for ${esc(t.name)}" style="--c:${col(t.ci)}">
         <header>${t.code ? `<span class="code">${esc(t.code)}</span>` : ''}<b>${esc(t.name)}</b></header>
         <p class="nmeta">${esc(num(t.h))}h · ${esc(days(t.h))}${w ? ' · ' + esc(w) : ''}${t.done ? ' · Done' : ''}</p>
-        <div class="ntext${t.notes.trim() ? '' : ' none'}">${t.notes.trim() ? esc(t.notes) : 'No notes yet — click to add'}</div>
+        <div class="ntext">${linkify(t.notes)}</div>
       </article>`;
     }).join('') : `<p class="empty">${saved.length ? 'No notes yet. Use the Notes button on a task, or right-click it, to add one.' : 'No tasks in this sprint yet.'}</p>`;
   };
@@ -1346,8 +1366,21 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
     $('nText').value = t.notes;
     $('nClear').textContent = 'Clear notes'; $('nClear').classList.remove('armed'); $('nClear').disabled = !t.notes;
     const d = $('nDlg'); if (d.showModal) { if (!d.open) d.showModal(); } else d.setAttribute('open', '');
-    $('nText').focus(); $('nText').setSelectionRange($('nText').value.length, $('nText').value.length);
+    noteMode(!t.notes.trim());
   };
+  // reading view (text with clickable links) or editing in the text box
+  const noteMode = edit => {
+    const t = saved.find(q => q.id === noteId); if (!t) return;
+    $('nView').innerHTML = linkify(t.notes);
+    $('nView').hidden = edit; $('nText').hidden = !edit;
+    $('nKey').style.visibility = edit ? '' : 'hidden';
+    $('nSave').hidden = !edit; $('nEdit').hidden = edit;
+    $('nCancel').textContent = edit ? 'Cancel' : 'Close';
+    if (edit) { $('nText').focus(); $('nText').setSelectionRange($('nText').value.length, $('nText').value.length); }
+    else $('nEdit').focus();
+  };
+  $('nEdit').addEventListener('click', () => noteMode(true));
+  $('nView').addEventListener('dblclick', e => { if (!e.target.closest('a')) noteMode(true); });
   const closeNotes = () => { const d = $('nDlg'); if (d.open && d.close) d.close(); else d.removeAttribute('open'); noteId = null; };
   const saveNotes = () => {
     const t = saved.find(q => q.id === noteId);
@@ -1355,7 +1388,10 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
     closeNotes();
   };
   $('nSave').addEventListener('click', saveNotes);
-  $('nCancel').addEventListener('click', closeNotes);
+  $('nCancel').addEventListener('click', () => {
+    const t = saved.find(q => q.id === noteId);
+    if (t && t.notes.trim() && !$('nText').hidden) { $('nText').value = t.notes; $('nClear').disabled = !t.notes; noteMode(false); } else closeNotes();
+  });
   $('nX').addEventListener('click', closeNotes);
   $('nDlg').addEventListener('click', e => { if (e.target === $('nDlg')) closeNotes(); });
   $('nText').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); saveNotes(); } });
@@ -1368,8 +1404,8 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
     if (t) { t.notes = ''; store(); refresh(); }
     closeNotes();
   });
-  $('nlist').addEventListener('click', e => { const c = e.target.closest('.ncard'); if (c) openNotes(c.dataset.id); });
-  $('nlist').addEventListener('keydown', e => { const c = e.target.closest('.ncard'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openNotes(c.dataset.id); } });
+  $('nlist').addEventListener('click', e => { if (e.target.closest('a')) return; const c = e.target.closest('.ncard'); if (c) openNotes(c.dataset.id); });
+  $('nlist').addEventListener('keydown', e => { if (e.target.closest('a')) return; const c = e.target.closest('.ncard'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openNotes(c.dataset.id); } });
   $('nlist').addEventListener('contextmenu', e => { const c = e.target.closest('.ncard'); if (!c) return; e.preventDefault(); openMenu(c.dataset.id, e.clientX, e.clientY); });
 
   let pmode = 'list';
