@@ -487,6 +487,9 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
 .ntext{border-top-color:color-mix(in srgb,var(--line) 70%,transparent)}
 .ncard .code,.ninfo .code{background:none;border:0;padding:0;color:var(--mut);font-size:12px}
 @media(max-width:700px){.cal:not(.vert) .blk b{font-size:11px;-webkit-line-clamp:1}.cal:not(.vert) .blk span{display:none}.gear span{display:none}.sl1 .cap{margin-left:0;width:100%}.cal:not(.vert){grid-template-columns:repeat(5,minmax(0,1fr)) repeat(2,minmax(0,.5fr))}}
+/* vertical calendar: weekend as a labelled line */
+.wkd{display:flex;align-items:center;gap:12px;padding:6px 0;font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--ink);white-space:nowrap}
+.wkd::before,.wkd::after{content:'';flex:1;height:2px;border-radius:1px;background:var(--ink);opacity:.8}
 /* task rows: divider and breathing room */
 #list li[data-id]{padding-top:12px;padding-bottom:12px;margin:0;border-radius:8px}
 #list li[data-id]{position:relative}
@@ -790,6 +793,13 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
       : ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map((n, i) => `<div class="dow${i > 4 ? ' w' : ''}">${n}</div>`).join('');
     const d = new Date(from); let first = true;
     while (d <= to) {
+      // vertical: an empty weekend is one dark line across the calendar, e.g. "19 SAT, 20 SUN"
+      if (vert && isWE(d) && !(byDay[key(d)] || []).length) {
+        const parts = [];
+        while (d <= to && isWE(d) && !(byDay[key(d)] || []).length) { parts.push(String(d.getDate()).padStart(2, '0') + ' ' + DOW[d.getDay()].toUpperCase()); d.setDate(d.getDate() + 1); }
+        html += `<div class="wkd" role="separator" aria-label="Weekend, ${parts.join(', ')}"><span>${parts.join(', ')}</span></div>`;
+        first = false; continue;
+      }
       const k = key(d), we = isWE(d);
       const inR = r && r !== -1 && d >= r.s && d <= r.e;
       const items = byDay[k] || [];
