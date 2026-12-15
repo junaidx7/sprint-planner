@@ -39,7 +39,8 @@ button{font:inherit;min-height:44px;border-radius:10px;cursor:pointer;border:0;c
 .cols{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
 @media(min-width:1000px){.cols{grid-template-columns:minmax(0,380px) minmax(0,1fr)}.cols section{margin:0}.left{position:sticky;top:16px}}
 .left{display:grid;gap:16px}.left section{margin:0}
-.cols.v-cal,.cols.v-list{grid-template-columns:minmax(0,1fr)}.cols.v-cal .left,.cols.v-list .calsec{display:none}
+.cols.v-cal,.cols.v-list,.cols.v-notes{grid-template-columns:minmax(0,1fr)}.cols.v-cal .left,.cols.v-list .calsec,.cols.v-notes .left,.cols.v-notes .calsec{display:none}
+.notesec{display:none}.cols.v-notes .notesec{display:block}
 @media(min-width:1000px){.cols.v-list .left{position:static}}
 #wide[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 /* tasks */
@@ -358,6 +359,32 @@ li.grp.today-g{color:var(--acc)}
 @media(max-width:700px){.cal.vert .dn{width:64px;font-size:12px}.cal.vert .dn em{display:block;font-size:11px;margin:0}.cal.vert .day.we .dn em{display:inline;margin-right:3px}.vruler span{width:64px}.hlt .cal.vert .day.today .dn>span:first-child{white-space:normal;border-radius:7px;padding:1px 6px}.cal.vert .blk{padding:1px 4px;border-left-width:3px;background:color-mix(in srgb,var(--c) 26%,var(--bg))}.cal.vert .blk b{display:block;font-size:11px}.cal.vert .blk.out{background:color-mix(in srgb,var(--warn) 20%,var(--bg))}.cal.vert .dn small{display:block}.hlt .cal.vert .day.today .dn>span:first-child::after{content:''}}
 .stat .v,.tot .big,li .t,.dn small,.blk span,.sc input{font-variant-numeric:tabular-nums}
 h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
+.ncount{margin:2px 0 0;font-size:13px;color:var(--mut)}
+.nlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;align-items:start}
+.ncard{display:grid;gap:6px;padding:12px 14px;border:1px solid var(--line);border-left:4px solid var(--c);border-radius:10px;background:var(--bg);box-shadow:var(--sh1);cursor:pointer;transition:box-shadow .15s,transform .15s}
+.ncard:hover{box-shadow:var(--sh2);transform:translateY(-1px)}
+.ncard:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.ncard header{display:flex;align-items:baseline;gap:6px;min-width:0}
+.ncard header b{font-weight:600;font-size:15px;overflow-wrap:anywhere}
+.ncard.done header b{text-decoration:line-through;color:var(--mut)}
+.nmeta{margin:0;font-size:12px;color:var(--mut)}
+.ntext{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.55;max-height:240px;overflow:auto;border-top:1px solid var(--line);padding-top:8px}
+.ntext.none{color:var(--mut);font-style:italic}
+.nd{width:min(560px,calc(100vw - 24px))}
+.ninfo{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;background:var(--soft);border-left:4px solid var(--c);margin-bottom:12px}
+.ninfo .t1{font-weight:600;overflow-wrap:anywhere}
+.ninfo .t2{font-size:13px;color:var(--mut);margin-top:2px}
+.ninfo .badge{display:inline-block;font-size:11px;font-weight:600;padding:0 6px;border-radius:5px;background:var(--ink);color:var(--bg);margin-left:4px;vertical-align:1px}
+.nlab{margin-bottom:4px}
+#nText{width:100%;min-height:180px;resize:vertical;font:inherit;font-size:15px;line-height:1.55;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);box-shadow:var(--sh1)}
+#nText:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 14%,transparent)}
+.nd .actions{flex-wrap:wrap}
+.nkey{margin-right:auto;font-size:12px;color:var(--mut)}
+#nClear{color:var(--warn)}
+#nClear.armed{color:#fff;background:var(--warn)}
+#list li[data-id] .ic.has{opacity:1}
+#list li[data-id] .ic.has::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--c);margin-right:5px;vertical-align:1px}
+@media(max-width:480px){.nkey{display:none}}
 @media(pointer:coarse){button{min-height:40px}.sb,.nb{min-width:40px}.ic{min-width:40px;min-height:40px}}
 @media(max-width:700px){.hlt .day.today .dn>span:first-child::after{content:''}:root{--hr:9px}.blk{padding:0;border-left-width:0;background:var(--c)}.blk b,.blk span{display:none}.blk.out{background:var(--warn)}.dn small{display:none}.day{padding:3px}.we .body{font-size:0}}
 @media(max-width:480px){.stats{gap:10px 8px;grid-template-columns:repeat(2,minmax(0,1fr))}.stat .v{font-size:22px}section{padding:10px}.cal{gap:2px}}
@@ -385,7 +412,7 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
   </section>
 
   <div class="bar2">
-    <div class="seg" role="group" aria-label="View" id="vseg"><button data-v="both">List + calendar</button><button data-v="list">List</button><button data-v="cal">Calendar</button></div>
+    <div class="seg" role="group" aria-label="View" id="vseg"><button data-v="both">List + calendar</button><button data-v="list">List</button><button data-v="cal">Calendar</button><button data-v="notes">Notes</button></div>
     <div class="seg" role="group" aria-label="Theme" id="tseg"><button data-t="auto">Auto</button><button data-t="light">Light</button><button data-t="dark">Dark</button></div>
   </div>
 
@@ -410,10 +437,25 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
         <span><i style="box-shadow:inset 0 0 0 2px var(--sc,var(--acc));border:0" id="lgB"></i>Sprint border</span>
         <span><i style="box-shadow:inset 0 0 0 2px var(--warn);border:0"></i>Over 8h</span>
         <span><i style="background:var(--warn);border:0"></i>Outside sprint</span>
-        <span>1 day = 8h · weekends 0h · right-click a task for edit, done, remove from calendar, move or delete</span>
+        <span>1 day = 8h · weekends 0h · right-click a task for edit, notes, done, remove from calendar, move or delete</span>
       </div>
     </section>
+
+    <section class="notesec" aria-labelledby="nsT">
+      <div class="lh"><div><h2 id="nsT">Notes</h2><p class="ncount" id="nCount"></p></div><label class="hl"><input type="checkbox" id="nOnly"> Only tasks with notes</label></div>
+      <div class="nlist" id="nlist"></div>
+    </section>
   </div>
+
+  <dialog class="dlg nd" id="nDlg" aria-labelledby="nT">
+    <section>
+      <div class="dh"><h2 id="nT">Notes</h2><button class="ic" id="nX" aria-label="Close">✕</button></div>
+      <div class="ninfo" id="nInfo"></div>
+      <label for="nText" class="nlab">Notes</label>
+      <textarea id="nText" rows="8" placeholder="Add notes for this task…"></textarea>
+      <div class="actions"><button class="link" id="nClear">Clear notes</button><span class="nkey">Ctrl/⌘ + Enter saves</span><button class="link" id="nCancel">Cancel</button><button class="primary" id="nSave">Save</button></div>
+    </section>
+  </dialog>
 
   <dialog class="dlg" id="ntDlg" aria-labelledby="ntT">
     <section>
@@ -470,7 +512,7 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
   const DATE = /^\d{4}-\d\d-\d\d$/;
   const normTasks = list => {
     const out = (Array.isArray(list) ? list : []).filter(t => t && typeof t.h === 'number' && t.h > 0)
-      .map(t => ({ id: String(t.id || uid()), name: String(t.name || 'Untitled task'), code: String(t.code || ''), h: t.h, done: !!t.done, off: !!t.off, ci: Number.isInteger(t.ci) ? t.ci : -1,
+      .map(t => ({ id: String(t.id || uid()), name: String(t.name || 'Untitled task'), code: String(t.code || ''), notes: typeof t.notes === 'string' ? t.notes : '', h: t.h, done: !!t.done, off: !!t.off, ci: Number.isInteger(t.ci) ? t.ci : -1,
         segs: Array.isArray(t.segs) ? t.segs.filter(s => s && DATE.test(s.k) && typeof s.h === 'number') : null }));
     out.forEach((t, i) => { if (t.ci < 0) t.ci = i % COLORS.length; });
     return out;
@@ -685,6 +727,7 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
          </li>`
       : `<li data-id="${esc(t.id)}" data-i="${i}" tabindex="0" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" style="--c:${col(t.ci)}" class="${t.done ? 'done ' : ''}${t.off ? 'off ' : ''}${t.id === sel ? 'sel' + (flash === 'list' ? ' flash' : '') : ''}"><span class="grip" title="Drag to reorder" aria-hidden="true">⋮⋮</span><input type="checkbox" class="chk" data-done="${i}"${t.done ? ' checked' : ''} aria-label="Mark ${esc(t.name)} done"><span class="n"><span class="nm">${t.code ? `<span class="code">${esc(t.code)}</span>` : ''}${esc(t.name)}</span>${when(t)}</span>
            <span class="t">${esc(num(t.h))}h<small>${esc(days(t.h))}</small></span>
+           <button class="ic${t.notes ? ' has' : ''}" data-note="${i}" aria-label="${t.notes ? 'View notes for' : 'Add notes to'} ${esc(t.name)}">Notes</button>
            <button class="ic" data-edit="${i}" aria-label="Edit ${esc(t.name)}">Edit</button></li>`)).join('')
       : '<li class="empty">No tasks yet.</li>';
   };
@@ -723,8 +766,31 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
     const k = t => t.off ? '9999' : segs[t.id] && segs[t.id][0] ? segs[t.id][0].k : '9998';
     saved.sort((a, b) => { const ka = k(a), kb = k(b); return ka < kb ? -1 : ka > kb ? 1 : idx.get(a.id) - idx.get(b.id); });
   };
-  const render = () => { if (editing < 0) syncOrder(); renderEntry(); renderList(); renderSummary(); renderCal(); };
-  const refresh = () => { if (editing < 0) syncOrder(); renderList(); renderSummary(); renderCal(); };
+  // "Dec 14 – Dec 15", "Not in calendar" or "" for a task
+  const whenTxt = (t, segs) => {
+    if (t.off) return 'Not in calendar';
+    const l = segs[t.id]; if (!l || !l.length) return '';
+    const a = parse(l[0].k), b = parse(l[l.length - 1].k);
+    return l.length === 1 ? fmtD(a) : fmtD(a) + ' – ' + fmtD(b);
+  };
+  let notesOnly = false;
+  const renderNotes = () => {
+    const { segs } = layout();
+    const withN = saved.filter(t => t.notes.trim()).length;
+    $('nsT').textContent = 'Notes · ' + cur().name;
+    $('nCount').textContent = saved.length ? withN + ' of ' + saved.length + ' task' + (saved.length === 1 ? '' : 's') + ' have notes' : '';
+    const list = notesOnly ? saved.filter(t => t.notes.trim()) : saved;
+    $('nlist').innerHTML = list.length ? list.map(t => {
+      const w = whenTxt(t, segs);
+      return `<article class="ncard${t.done ? ' done' : ''}" data-id="${esc(t.id)}" tabindex="0" role="button" aria-label="Notes for ${esc(t.name)}" style="--c:${col(t.ci)}">
+        <header>${t.code ? `<span class="code">${esc(t.code)}</span>` : ''}<b>${esc(t.name)}</b></header>
+        <p class="nmeta">${esc(num(t.h))}h · ${esc(days(t.h))}${w ? ' · ' + esc(w) : ''}${t.done ? ' · Done' : ''}</p>
+        <div class="ntext${t.notes.trim() ? '' : ' none'}">${t.notes.trim() ? esc(t.notes) : 'No notes yet — click to add'}</div>
+      </article>`;
+    }).join('') : `<p class="empty">${saved.length ? 'No tasks have notes yet.' : 'No tasks in this sprint yet.'}</p>`;
+  };
+  const render = () => { if (editing < 0) syncOrder(); renderEntry(); renderList(); renderSummary(); renderCal(); renderNotes(); };
+  const refresh = () => { if (editing < 0) syncOrder(); renderList(); renderSummary(); renderCal(); renderNotes(); };
   // moving a task up or down in the list re-packs the calendar from the earliest affected task
   const reorder = (from, to) => {
     if (from === to || from < 0 || to < 0 || from >= saved.length || to >= saved.length) return;
@@ -783,6 +849,7 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
     menu.style.setProperty('--c', col(t.ci));
     menu.innerHTML = `<div class="mt"><i></i><span>${t.code ? esc(t.code) + ' · ' : ''}${esc(t.name)}</span></div>
       <button role="menuitem" data-m="edit">Edit<kbd>↵</kbd></button>
+      <button role="menuitem" data-m="notes">${t.notes ? 'View notes' : 'Add notes'}</button>
       <button role="menuitem" data-m="done">${t.done ? 'Mark not done' : 'Mark done'}</button>
       <button role="menuitem" data-m="cal">${t.off ? 'Add to calendar' : 'Remove from calendar'}</button>
       ${others.length ? `<div class="msep"></div><p class="ml">Move to sprint</p>${others.map(q => `<button role="menuitem" data-mv="${esc(q.id)}" style="--s:${q.color || 'var(--line)'}"><i></i>${esc(q.name)}</button>`).join('')}` : ''}
@@ -798,6 +865,7 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
       if (m.dataset.mv) { const to = sprints.find(q => q.id === m.dataset.mv); closeMenu(); if (to) moveToSprint(t, to); return; }
       const a = m.dataset.m;
       if (a === 'edit') { closeMenu(); openEdit(t.id); }
+      else if (a === 'notes') { closeMenu(); openNotes(t.id); }
       else if (a === 'done') { t.done = !t.done; closeMenu(); store(); refresh(); }
       else if (a === 'cal') { t.off = !t.off; t.segs = null; if (sel === t.id && t.off) sel = null; closeMenu(); store(); refresh(); }
       else if (a === 'del') {
@@ -921,9 +989,9 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
   const pref = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
   // list only / calendar only / both
   const setView = v => {
-    if (!['list', 'cal', 'both'].includes(v)) v = 'both';
+    if (!['list', 'cal', 'both', 'notes'].includes(v)) v = 'both';
     const c = document.querySelector('.cols');
-    c.classList.toggle('v-list', v === 'list'); c.classList.toggle('v-cal', v === 'cal');
+    c.classList.toggle('v-list', v === 'list'); c.classList.toggle('v-cal', v === 'cal'); c.classList.toggle('v-notes', v === 'notes');
     $('vseg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
     pref('ttc2-view', v);
     if (v !== 'list') drawBorder();
@@ -1032,7 +1100,7 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
       if (t) { sel = null; select(id, 'cal'); }
       return;
     }
-    saved.push({ id: uid(), name: $('task').value.trim() || 'Untitled task', code: $('code').value.trim(), h, segs: null, done: false, ci: nextColor() });
+    saved.push({ id: uid(), name: $('task').value.trim() || 'Untitled task', code: $('code').value.trim(), notes: '', h, segs: null, done: false, ci: nextColor() });
     const nid = saved[saved.length - 1].id;
     dd = 0; hh = 0; $('task').value = ''; $('code').value = ''; store(); closeNew(); render();
     sel = null; select(nid, 'cal');
@@ -1055,6 +1123,7 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
     if (e.target.matches('.chk')) { const t = saved[+e.target.dataset.done]; t.done = e.target.checked; store(); refresh(); return; }
     const b = e.target.closest('button');
     if (!b) { const li = e.target.closest('li[data-id]'); if (li && editing < 0) select(li.dataset.id, 'list'); return; }
+    if (b.dataset.note !== undefined) { openNotes(saved[+b.dataset.note].id); return; }
     if (b.dataset.edit !== undefined) { openEdit(saved[+b.dataset.edit].id); }
     else if (b.dataset.del !== undefined) { if (saved[+b.dataset.del].id === sel) sel = null; saved.splice(+b.dataset.del, 1); editing = -1; store(); refresh(); }
     else if (b.dataset.save !== undefined) commitEdit(+b.dataset.save);
@@ -1146,6 +1215,47 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
     const color = (SPRINT_COLORS.find(c => c[1] && c[0] !== 'Black' && !used.includes(c[1])) || SPRINT_COLORS[1])[1];
     return { name: 'Sprint ' + (sprints.length + 1), start: st, end: en, color };
   };
+
+  // ---- notes pop-up ----
+  let noteId = null, nArmed = null;
+  const openNotes = id => {
+    const t = saved.find(q => q.id === id); if (!t) return;
+    noteId = id;
+    const w = whenTxt(t, layout().segs);
+    $('nInfo').style.setProperty('--c', col(t.ci));
+    $('nInfo').innerHTML = `<div><div class="t1">${t.code ? `<span class="code">${esc(t.code)}</span>` : ''}${esc(t.name)}${t.done ? '<span class="badge">Done</span>' : ''}</div>
+      <div class="t2">${esc(num(t.h))}h · ${esc(days(t.h))}${w ? ' · ' + esc(w) : ''} · ${esc(cur().name)}</div></div>`;
+    $('nT').textContent = t.notes.trim() ? 'Notes' : 'Add notes';
+    $('nText').value = t.notes;
+    $('nClear').textContent = 'Clear notes'; $('nClear').classList.remove('armed'); $('nClear').disabled = !t.notes;
+    const d = $('nDlg'); if (d.showModal) { if (!d.open) d.showModal(); } else d.setAttribute('open', '');
+    $('nText').focus(); $('nText').setSelectionRange($('nText').value.length, $('nText').value.length);
+  };
+  const closeNotes = () => { const d = $('nDlg'); if (d.open && d.close) d.close(); else d.removeAttribute('open'); noteId = null; };
+  const saveNotes = () => {
+    const t = saved.find(q => q.id === noteId);
+    if (t) { t.notes = $('nText').value.replace(/\s+$/, ''); store(); refresh(); }
+    closeNotes();
+  };
+  $('nSave').addEventListener('click', saveNotes);
+  $('nCancel').addEventListener('click', closeNotes);
+  $('nX').addEventListener('click', closeNotes);
+  $('nDlg').addEventListener('click', e => { if (e.target === $('nDlg')) closeNotes(); });
+  $('nText').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); saveNotes(); } });
+  $('nText').addEventListener('input', () => { $('nClear').disabled = !$('nText').value; });
+  $('nClear').addEventListener('click', () => {
+    const b = $('nClear');
+    if (!nArmed) { b.textContent = 'Click again to clear'; b.classList.add('armed'); nArmed = setTimeout(() => { nArmed = null; b.textContent = 'Clear notes'; b.classList.remove('armed'); }, 3000); return; }
+    clearTimeout(nArmed); nArmed = null;
+    const t = saved.find(q => q.id === noteId);
+    if (t) { t.notes = ''; store(); refresh(); }
+    closeNotes();
+  });
+  $('nlist').addEventListener('click', e => { const c = e.target.closest('.ncard'); if (c) openNotes(c.dataset.id); });
+  $('nlist').addEventListener('keydown', e => { const c = e.target.closest('.ncard'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openNotes(c.dataset.id); } });
+  $('nlist').addEventListener('contextmenu', e => { const c = e.target.closest('.ncard'); if (!c) return; e.preventDefault(); openMenu(c.dataset.id, e.clientX, e.clientY); });
+  notesOnly = pref('ttc2-nonly') === '1'; $('nOnly').checked = notesOnly;
+  $('nOnly').addEventListener('change', () => { notesOnly = $('nOnly').checked; pref('ttc2-nonly', notesOnly ? '1' : '0'); renderNotes(); });
 
   let pmode = 'list';
   let showDates = pref('ttc2-dates') === '1';
