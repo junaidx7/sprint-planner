@@ -19,6 +19,7 @@ Live: https://sprint-time-calculator-junaidx7s-projects.vercel.app
   - Right-click a block or a task in the list (long-press on touch) for a menu: Edit (opens the task pop-up), Mark done, Remove from calendar (it stays in the list as "Not in calendar"), Move to sprint, Delete.
   - The Edit button on a list row opens the same pop-up, which also has Delete.
   - Coloured border around the sprint (colour picked in the sprint form).
+  - Grid / Vertical switch: Vertical lists days top to bottom, each an 8h bar with blocks as wide as their hours; dragging, menus, highlighting and the sprint border work the same.
   - Auto-arrange resets manual moves.
 - **Done** — tick a task to strike it through in the list and on the calendar.
 - **Highlight** — click a task in the list to pulse its blocks on the calendar, and vice versa.

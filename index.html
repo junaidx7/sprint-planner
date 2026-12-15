@@ -336,6 +336,25 @@ li.grp.today-g{color:var(--acc)}
 #dDel{color:var(--warn)}
 #dDel.armed{color:#fff;background:var(--warn)}
 @media(pointer:coarse){.cm button{min-height:42px}}
+.blk{height:calc(var(--p) * 1% - 1px)}
+.seg.sm button{min-height:26px;padding:0 10px;font-size:12px}
+.cal.vert{grid-template-columns:minmax(0,1fr);gap:3px}
+.cal.vert .day{flex-direction:row;align-items:stretch;gap:8px;min-height:46px;padding:4px 6px}
+.cal.vert .dn{flex:none;width:140px;flex-direction:column;justify-content:center;gap:0;line-height:1.25}
+.cal.vert .dn em{font-style:normal;color:var(--mut);font-weight:400;margin-right:2px}
+.cal.vert .body{flex:1;height:auto;min-height:36px;flex-direction:row;gap:1px;background:repeating-linear-gradient(to right,transparent 0 calc(25% - 1px),color-mix(in srgb,var(--line) 60%,transparent) calc(25% - 1px) 25%)}
+.cal.vert .blk{height:auto;width:calc(var(--p) * 1% - 1px);flex-direction:column;justify-content:center;gap:0;padding:2px 6px;border-left-width:4px}
+.cal.vert .blk span{font-size:11px}
+.cal.vert .day.we{min-height:26px;padding:2px 6px}
+.cal.vert .day.we .body{min-height:0;justify-content:flex-start;padding-left:4px;background:none}
+.cal.vert .day.we .dn{flex-direction:row;gap:4px;align-items:center}
+.vruler{display:flex;gap:8px;padding:0 6px;font-size:11px;color:var(--mut)}
+.vruler span{flex:none;width:140px}
+.vruler div{flex:1;display:flex;justify-content:space-between}
+.vruler i{font-style:normal}
+.hlt .cal.vert .day.today .dn>span:first-child{align-self:flex-start;white-space:nowrap}
+.hlt .day.today .dn em{color:inherit;opacity:.75}
+@media(max-width:700px){.cal.vert .dn{width:64px;font-size:12px}.cal.vert .dn em{display:block;font-size:11px;margin:0}.cal.vert .day.we .dn em{display:inline;margin-right:3px}.vruler span{width:64px}.hlt .cal.vert .day.today .dn>span:first-child{white-space:normal;border-radius:7px;padding:1px 6px}.cal.vert .blk{padding:1px 4px;border-left-width:3px;background:color-mix(in srgb,var(--c) 26%,var(--bg))}.cal.vert .blk b{display:block;font-size:11px}.cal.vert .blk.out{background:color-mix(in srgb,var(--warn) 20%,var(--bg))}.cal.vert .dn small{display:block}.hlt .cal.vert .day.today .dn>span:first-child::after{content:''}}
 @media(pointer:coarse){button{min-height:40px}.sb,.nb{min-width:40px}.ic{min-width:40px;min-height:40px}}
 @media(max-width:700px){.hlt .day.today .dn>span:first-child::after{content:''}:root{--hr:9px}.blk{padding:0;border-left-width:0;background:var(--c)}.blk b,.blk span{display:none}.blk.out{background:var(--warn)}.dn small{display:none}.day{padding:3px}.we .body{font-size:0}}
 @media(max-width:480px){.stats{gap:10px 8px;grid-template-columns:repeat(2,minmax(0,1fr))}.stat .v{font-size:22px}section{padding:10px}.cal{gap:2px}}
@@ -379,7 +398,7 @@ li.grp.today-g{color:var(--acc)}
     <section class="calsec">
       <div class="hd">
         <div class="nav"><button class="nb" id="prev" aria-label="Previous month">‹</button><h2 id="calTitle">Calendar</h2><button class="nb" id="next" aria-label="Next month">›</button></div>
-        <div class="tools"><span class="hint" id="calHint"></span><label class="hl"><input type="checkbox" id="hlt"> Highlight today</label><button class="link" id="auto">Auto-arrange</button></div>
+        <div class="tools"><span class="hint" id="calHint"></span><div class="seg sm" role="group" aria-label="Calendar layout" id="lseg"><button data-l="grid">Grid</button><button data-l="vert">Vertical</button></div><label class="hl"><input type="checkbox" id="hlt"> Highlight today</label><button class="link" id="auto">Auto-arrange</button></div>
       </div>
       <div class="cal" id="cal"></div>
       <div class="legend">
@@ -428,9 +447,10 @@ li.grp.today-g{color:var(--acc)}
   const COLORS = ['#4f7cff','#f59e0b','#14b8a6','#a855f7','#f0507a','#0ea5e9','#84cc16','#f97316'];
   const SPRINT_COLORS = [['Black','#171717'],['Blue','#4f7cff'],['Purple','#a855f7'],['Pink','#f0507a'],['Orange','#f97316'],['Teal','#14b8a6'],['None','']];
   let sc = '#4f7cff', sprints = [], curId = null;
+  const DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
   const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   const $ = id => document.getElementById(id);
-  let dd = 0, hh = 0, saved = [], editing = -1, view = null, sel = null, flash = '', dlgMode = 'new', editId = null, stash = null;
+  let dd = 0, hh = 0, saved = [], editing = -1, view = null, sel = null, flash = '', dlgMode = 'new', editId = null, stash = null, calMode = 'grid';
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const num = n => Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
   const days = h => { const d = h / DAY; return num(d) + (d === 1 ? ' day' : ' days'); };
@@ -543,11 +563,16 @@ li.grp.today-g{color:var(--acc)}
       if (r.s < from) from = new Date(r.s);
       if (r.e > to) to = new Date(r.e);
     }
-    from.setDate(from.getDate() - (from.getDay() + 6) % 7);
-    to.setDate(to.getDate() + (7 - to.getDay()) % 7);
+    const vert = calMode === 'vert';
+    if (!vert) {
+      from.setDate(from.getDate() - (from.getDay() + 6) % 7);
+      to.setDate(to.getDate() + (7 - to.getDay()) % 7);
+    }
 
     const tk = key(new Date()), sk = r && r !== -1 && sc ? '' : a, ek = r && r !== -1 && !sc ? $('end').value : '';
-    let html = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map((n, i) => `<div class="dow${i > 4 ? ' w' : ''}">${n}</div>`).join('');
+    let html = vert
+      ? '<div class="vruler" aria-hidden="true"><span></span><div><i>0h</i><i>2h</i><i>4h</i><i>6h</i><i>8h</i></div></div>'
+      : ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map((n, i) => `<div class="dow${i > 4 ? ' w' : ''}">${n}</div>`).join('');
     const d = new Date(from); let first = true;
     while (d <= to) {
       const k = key(d), we = isWE(d);
@@ -556,15 +581,16 @@ li.grp.today-g{color:var(--acc)}
       const used = items.reduce((x, c) => x + c.h, 0);
       const cls = ['day', we ? 'we' : '', inR && !we ? 'in' : '', k === sk ? 'st' : '', k === ek ? 'en' : '', k === tk ? 'today' : '',
         used > DAY ? 'ovr' : used === DAY ? 'full' : ''].join(' ');
-      const label = (first || d.getDate() === 1) ? MON[d.getMonth()] + ' ' + d.getDate() : d.getDate();
+      const label = vert ? `<em>${DOW[d.getDay()]}</em> ${MON[d.getMonth()]} ${d.getDate()}` : (first || d.getDate() === 1) ? MON[d.getMonth()] + ' ' + d.getDate() : d.getDate();
       const scale = Math.max(DAY, used);
       html += `<div class="${cls}" data-k="${k}" aria-label="${k}${we ? ', weekend' : ''}${used ? ', ' + num(used) + ' of 8 hours' : ''}">
         <div class="dn"><span>${label}</span>${we ? '' : `<small>${used ? num(used) + '/8h' : ''}</small>`}</div>
         <div class="body">${we ? (items.length ? '' : 'Off') : ''}${items.map(c =>
-          `<div class="blk${inSprint(k) ? '' : ' out'}${c.done ? ' done' : ''}${sel ? (c.id === sel ? ' sel' + (flash === 'cal' ? ' flash' : '') : ' dim') : ''}" style="--c:${col(c.i)};height:calc(${c.h / scale * 100}% - 1px)" data-id="${esc(c.id)}" data-k="${k}" tabindex="0" aria-label="${esc((c.code ? c.code + ' ' : '') + c.name)}, ${num(c.h)} hours${c.done ? ', done' : ''}"><b>${c.code ? esc(c.code) + ' · ' : ''}${esc(c.name)}</b><span>${num(c.h)}h</span></div>`).join('')}</div>
+          `<div class="blk${inSprint(k) ? '' : ' out'}${c.done ? ' done' : ''}${sel ? (c.id === sel ? ' sel' + (flash === 'cal' ? ' flash' : '') : ' dim') : ''}" style="--c:${col(c.i)};--p:${(c.h / scale * 100).toFixed(3)}" data-id="${esc(c.id)}" data-k="${k}" tabindex="0" aria-label="${esc((c.code ? c.code + ' ' : '') + c.name)}, ${num(c.h)} hours${c.done ? ', done' : ''}"><b>${c.code ? esc(c.code) + ' · ' : ''}${esc(c.name)}</b><span>${num(c.h)}h</span></div>`).join('')}</div>
       </div>`;
       d.setDate(d.getDate() + 1); first = false;
     }
+    $('cal').classList.toggle('vert', vert);
     $('cal').innerHTML = html;
     drawBorder();
     $('calTitle').textContent = MON[view.getMonth()] + ' ' + view.getFullYear();
@@ -862,8 +888,9 @@ li.grp.today-g{color:var(--acc)}
   // keyboard: arrow keys move a focused block to the previous / next working day
   $('cal').addEventListener('keydown', e => {
     const b = e.target.closest('.blk');
-    if (b && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
-      e.preventDefault(); moveSeg(b.dataset.id, b.dataset.k, nextWorkDay(b.dataset.k, e.key === 'ArrowLeft' ? -1 : 1)); return;
+    const back = e.key === 'ArrowLeft' || (calMode === 'vert' && e.key === 'ArrowUp'), fwd = e.key === 'ArrowRight' || (calMode === 'vert' && e.key === 'ArrowDown');
+    if (b && (back || fwd)) {
+      e.preventDefault(); moveSeg(b.dataset.id, b.dataset.k, nextWorkDay(b.dataset.k, back ? -1 : 1)); return;
     }
   });
 
@@ -900,6 +927,15 @@ li.grp.today-g{color:var(--acc)}
   };
   $('vseg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setView(b.dataset.v); });
   setView(pref('ttc2-view') || (pref('ttc2-wide') ? 'cal' : 'both'));
+  // calendar layout: month grid, or days stacked top to bottom with hours across
+  const setLayout = (m, draw) => {
+    calMode = m === 'vert' ? 'vert' : 'grid';
+    $('lseg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === calMode));
+    pref('ttc2-cal', calMode);
+    if (draw) renderCal();
+  };
+  $('lseg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setLayout(b.dataset.l, true); });
+  setLayout(pref('ttc2-cal'), false);
   // auto follows the device; light and dark override it
   const setTheme = t => {
     if (!['auto', 'light', 'dark'].includes(t)) t = 'auto';
