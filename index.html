@@ -587,6 +587,38 @@ li.grp small.over{color:var(--warn);font-weight:600}
 .lghost b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:grabbing!important}
 @media(hover:hover){#list li[data-id]{cursor:grab}}
+/* task pop-up: start date and split */
+.whenbox{margin-top:10px;display:grid;gap:8px}
+.wrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wrow label{margin:0;font-size:13px;color:var(--mut)}
+.wrow input[type=date]{width:auto;flex:none;min-height:32px;padding:4px 8px;font-size:14px}
+.wrow input[type=date]:disabled{opacity:.45}
+.whint{font-size:12px;color:var(--mut);flex:1;min-width:120px}
+#splitBtn{font-size:13px;padding:0 6px;min-height:30px}
+.wrow.splitting label,.wrow.splitting input,.wrow.splitting .whint{display:none}
+.wrow.splitting #splitBtn{margin-left:auto}
+.split{display:grid;gap:6px;padding:10px;border-radius:10px;background:var(--soft)}
+.split[hidden]{display:none}
+.srows{display:grid;gap:6px}
+.srow{display:flex;align-items:center;gap:6px}
+.srow input[type=date]{flex:1;min-height:32px;padding:4px 8px;font-size:14px}
+.srow .shr{width:72px;min-height:32px;padding:4px 8px;font-size:14px;text-align:right}
+.shu{font-size:13px;color:var(--mut)}
+.srm{min-width:28px!important;min-height:28px!important;font-size:12px}
+.sfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--mut)}
+#splitAdd{font-size:13px;padding:0 4px;min-height:28px}
+#splitSum.bad{color:var(--warn)}
+.unh{font-style:normal;color:var(--warn)}
+/* remove-from-calendar choice */
+.rmd{width:min(420px,calc(100vw - 24px))}
+.rmq{margin:0 0 12px;font-size:14px;color:var(--mut);overflow-wrap:anywhere}
+.rmbtns{display:grid;gap:8px}
+.rmb{display:grid;gap:2px;text-align:left;padding:10px 12px;border-radius:10px;background:var(--soft);min-height:0}
+.rmb:hover{background:var(--line)}
+.rmb b{font-size:14px;font-weight:600}
+.rmb small{font-size:12px;color:var(--mut)}
+.rmb[hidden]{display:none}
+#rmAll b{color:var(--warn)}
 /* centered view tabs */
 .bar2{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center}
 .bar2 .vtabs{grid-column:2;max-width:100%;display:flex;gap:8px;align-items:center;min-width:0}.bar2 #vseg{min-width:0}#lseg{flex:none;margin-left:auto}.hd .hint:empty{display:none}#lseg[hidden]{display:none}
@@ -693,6 +725,15 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
     </section>
   </dialog>
 
+  <dialog class="dlg rmd" id="rmDlg" aria-labelledby="rmT">
+    <section>
+      <div class="dh"><h2 id="rmT">Remove from calendar</h2><button class="ic" id="rmX" aria-label="Close">✕</button></div>
+      <p class="rmq" id="rmQ"></p>
+      <div class="rmbtns"><button class="rmb" id="rmOne"></button><button class="rmb" id="rmAll"></button></div>
+      <div class="actions"><span class="nkey">The hours stay on the task and show as not in calendar.</span><button class="link" id="rmCancel">Cancel</button></div>
+    </section>
+  </dialog>
+
   <dialog class="dlg" id="ntDlg" aria-labelledby="ntT">
     <section>
       <div class="dh"><h2 id="ntT">New task</h2><button class="ic" id="ntX" aria-label="Close">✕</button></div>
@@ -707,6 +748,13 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
           <div class="step">
             <span class="sl">Hours</span>
             <div class="sc"><button class="sb" data-u="h" data-v="-1" aria-label="Remove an hour">−</button><input id="hIn" type="number" inputmode="numeric" min="0" max="7" step="1" value="0" aria-label="Hours"><button class="sb" data-u="h" data-v="1" aria-label="Add an hour">+</button></div>
+          </div>
+        </div>
+        <div class="whenbox">
+          <div class="wrow"><label for="tStart">Start</label><input type="date" id="tStart" aria-describedby="tStartHint"><span class="whint" id="tStartHint">Leave empty to use the next free time</span><button class="link" id="splitBtn" aria-expanded="false" aria-controls="split">Split across days…</button></div>
+          <div class="split" id="split" hidden>
+            <div class="srows" id="splitRows"></div>
+            <div class="sfoot"><button class="link" id="splitAdd">+ Add day</button><span id="splitSum" role="status"></span></div>
           </div>
         </div>
         <div class="actions">
@@ -998,7 +1046,7 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
     $('save').disabled = !h;
   };
   // hours roll over: 7h + 1h becomes 1 day; 1 day - 1h becomes 7h
-  const setTotal = h => { h = Math.max(0, Math.min(h, 999 * DAY)); dd = Math.floor(h / DAY); hh = h % DAY; store(); renderEntry(); };
+  const setTotal = h => { h = Math.max(0, Math.min(h, 999 * DAY)); dd = Math.floor(h / DAY); hh = h % DAY; store(); renderEntry(); if (splitOn) splitSum(); };
 
   const renderList = () => {
     const { segs } = layout();
@@ -1008,7 +1056,8 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
       const a = parse(l[0].k), b = parse(l[l.length - 1].k);
       const out = l.some(s => !inSprint(s.k));
       const txt = l.length === 1 ? fmtD(a) : fmtD(a) + ' – ' + fmtD(b);
-      return `<span class="when${out ? ' bad' : ''}">${esc(txt)}${out ? ' · outside sprint' : ''}</span>`;
+      const un = unschedH(t);
+      return `<span class="when${out ? ' bad' : ''}">${esc(txt)}${out ? ' · outside sprint' : ''}${un > 0 ? ` · <em class="unh">${esc(num(un))}h not in calendar</em>` : ''}</span>`;
     };
     const byDayH = {};
     Object.entries(layout().byDay).forEach(([k, l]) => byDayH[k] = l.reduce((a, c) => a + c.h, 0));
@@ -1038,9 +1087,9 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
 
   const renderSummary = () => {
     // hours on the calendar count against capacity; tasks taken off it are shown separately
-    const all = saved.reduce((a, t) => a + (t.off ? 0 : t.h), 0);
-    const offH = saved.reduce((a, t) => a + (t.off ? t.h : 0), 0);
-    const offN = saved.filter(t => t.off).length;
+    const all = saved.reduce((a, t) => a + schedH(t), 0);
+    const offH = saved.reduce((a, t) => a + unschedH(t), 0);
+    const offN = saved.filter(t => unschedH(t) > 0).length;
     const doneH = saved.reduce((a, t) => a + (t.done ? t.h : 0), 0);
     $('tH').textContent = num(all) + 'h'; $('tH').title = days(all);
     $('nC').hidden = !offN; $('nC').textContent = offN + ' not in calendar · ' + num(offH) + 'h';
@@ -1102,12 +1151,13 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
     const firsts = tail.map(x => x.segs && x.segs[0] && x.segs[0].k).filter(Boolean).sort();
     const startK = firsts[0] || $('start').value;
     if (!startK) { store(); refresh(); return; }
+    const amt = new Map(tail.map(x => [x, schedH(x)]));
     tail.forEach(x => { x.segs = []; });
     const used = {};
     saved.forEach(x => { if (!x.off && x.segs) x.segs.forEach(q => { used[q.k] = (used[q.k] || 0) + q.h; }); });
     const d = parse(startK);
     tail.forEach(x => {
-      let left = x.h, g = 0;
+      let left = amt.get(x), g = 0;
       while (left > 0 && g++ < 3000) {
         if (!isWE(d)) {
           const k = key(d), free = DAY - (used[k] || 0);
@@ -1121,6 +1171,10 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
   };
 
   // ---- moving blocks ----
+  // a task can be partly on the calendar: its pinned days hold fewer hours than the task has
+  const sumSegs = t => (t.segs || []).reduce((a, q) => a + q.h, 0);
+  const schedH = t => t.off ? 0 : t.segs ? Math.min(t.h, sumSegs(t)) : t.h;
+  const unschedH = t => +(t.h - schedH(t)).toFixed(2);
   const freeze = () => { const { segs } = layout(); saved.forEach(t => { if (!t.segs && !t.off) t.segs = (segs[t.id] || []).map(s => ({ ...s })); }); };
   const moveSeg = (id, fromK, toK) => {
     if (fromK === toK || isWE(parse(toK))) return false;
@@ -1135,23 +1189,25 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
     return true;
   };
   // a task dropped on a day starts there: that day takes what is free (or the task anyway, shown as over 8h if the day is full), then it fills free hours on the next working days
-  const placeTask = (id, k) => {
+  const placeTask = (id, k, force = true) => {
     if (isWE(parse(k))) return false;
     freeze();
     const t = saved.find(x => x.id === id); if (!t) return false;
+    const partial = !t.off && t.segs && unschedH(t) > 0;
     t.off = false;
     const used = {};
-    saved.forEach(x => { if (x !== t && !x.off && x.segs) x.segs.forEach(q => { used[q.k] = (used[q.k] || 0) + q.h; }); });
-    t.segs = [];
-    let left = t.h, g = 0; const d = parse(k);
+    saved.forEach(x => { if ((x !== t || partial) && !x.off && x.segs) x.segs.forEach(q => { used[q.k] = (used[q.k] || 0) + q.h; }); });
+    let left = partial ? unschedH(t) : t.h, g = 0; const d = parse(k);
+    if (!partial) t.segs = [];
     while (left > 0 && g++ < 3000) {
       if (!isWE(d)) {
         const kk = key(d), free = DAY - (used[kk] || 0);
-        const u = kk === k ? Math.min(left, free > 0 ? free : DAY) : free > 0 ? Math.min(free, left) : 0;
-        if (u > 0) { t.segs.push({ k: kk, h: u }); left -= u; }
+        const u = kk === k && force ? Math.min(left, free > 0 ? free : DAY) : free > 0 ? Math.min(free, left) : 0;
+        if (u > 0) { const ex = t.segs.find(q => q.k === kk); if (ex) ex.h += u; else t.segs.push({ k: kk, h: u }); left -= u; }
       }
       d.setDate(d.getDate() + 1);
     }
+    t.segs.sort((a, b) => a.k < b.k ? -1 : 1);
     sel = id; flash = 'cal';
     store(); refresh(); flash = '';
     return true;
@@ -1161,7 +1217,7 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
   // ---- right-click / long-press menu on a calendar block ----
   let menu = null;
   const closeMenu = () => { if (menu) { menu.remove(); menu = null; } };
-  const openMenu = (id, x, y) => {
+  const openMenu = (id, x, y, dayK) => {
     closeMenu(); hideTip();
     const t = saved.find(q => q.id === id); if (!t) return;
     const others = sprints.filter(q => q.id !== curId);
@@ -1173,6 +1229,7 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
       <button role="menuitem" data-m="notes">${t.notes ? 'View notes' : 'Add notes'}</button>
       <button role="menuitem" data-m="done">${t.done ? 'Mark not done' : 'Mark done'}</button>
       <button role="menuitem" data-m="cal">${t.off ? 'Add to calendar' : 'Remove from calendar'}</button>
+      ${!t.off && unschedH(t) > 0 ? `<button role="menuitem" data-m="rest">Put remaining ${esc(num(unschedH(t)))}h on the calendar</button>` : ''}
       ${others.length ? `<div class="msep"></div><p class="ml">Move to sprint</p>${others.map(q => `<button role="menuitem" data-mv="${esc(q.id)}" style="--s:${q.color || 'var(--line)'}"><i></i>${esc(q.name)}</button>`).join('')}` : ''}
       <div class="msep"></div>
       <button role="menuitem" data-m="del" class="del">Delete</button>`;
@@ -1188,7 +1245,18 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
       if (a === 'edit') { closeMenu(); openEdit(t.id); }
       else if (a === 'notes') { closeMenu(); openNotes(t.id); }
       else if (a === 'done') { t.done = !t.done; closeMenu(); store(); refresh(); }
-      else if (a === 'cal') { t.off = !t.off; t.segs = null; if (sel === t.id && t.off) sel = null; closeMenu(); store(); refresh(); }
+      else if (a === 'cal') {
+        closeMenu();
+        if (t.off) { t.off = false; t.segs = null; store(); refresh(); return; }
+        const days = (layout().segs[t.id] || []);
+        if (days.length > 1 && dayK && days.some(q => q.k === dayK)) { askRemove(t, dayK); return; }
+        removeAll(t);
+      }
+      else if (a === 'rest') {
+        closeMenu();
+        const last = t.segs && t.segs.length ? t.segs[t.segs.length - 1].k : $('start').value;
+        if (last) placeTask(t.id, t.segs && t.segs.length ? last : isWE(parse(last)) ? nextWorkDay(last, 1) : last, false);
+      }
       else if (a === 'del') {
         if (!armedDel) { m.textContent = 'Click again to delete'; m.classList.add('armed'); armedDel = setTimeout(() => { armedDel = null; m.textContent = 'Delete'; m.classList.remove('armed'); }, 3000); return; }
         clearTimeout(armedDel); if (sel === t.id) sel = null; saved.splice(saved.indexOf(t), 1); closeMenu(); store(); refresh();
@@ -1206,7 +1274,7 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
     e.preventDefault();
     let x = e.clientX, y = e.clientY;
     if (!x && !y) { const r = b.getBoundingClientRect(); x = r.left; y = r.bottom; }
-    openMenu(b.dataset.id, x, y);
+    openMenu(b.dataset.id, x, y, b.dataset.k);
   });
   document.addEventListener('pointerdown', e => { if (menu && !menu.contains(e.target)) closeMenu(); }, true);
   addEventListener('resize', closeMenu);
@@ -1243,8 +1311,8 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
     drag = { b, id: b.dataset.id, from: b.dataset.k, x: e.clientX, y: e.clientY, ox: e.clientX - r.left, oy: e.clientY - r.top, w: r.width, h: r.height, moved: false };
     clearTimeout(press);
     if (e.pointerType !== 'mouse') {
-      const { id } = drag, x = e.clientX, y = e.clientY;
-      press = setTimeout(() => { if (drag && !drag.moved) { drag = null; justDragged = true; setTimeout(() => justDragged = false, 400); openMenu(id, x, y); } }, 550);
+      const { id, from } = drag, x = e.clientX, y = e.clientY;
+      press = setTimeout(() => { if (drag && !drag.moved) { drag = null; justDragged = true; setTimeout(() => justDragged = false, 400); openMenu(id, x, y, from); } }, 550);
     }
   });
   document.addEventListener('pointermove', e => {
@@ -1382,7 +1450,7 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
     $('save').textContent = ed ? 'Save' : 'Add task';
     $('dDel').hidden = !ed; $('dDel').textContent = 'Delete'; $('dDel').classList.remove('armed');
   };
-  const openNew = () => { dlgMode = 'new'; dlgLabels(); showDlg(); renderEntry(); $('code').focus(); };
+  const openNew = () => { dlgMode = 'new'; dlgLabels(); resetWhen(''); showDlg(); renderEntry(); $('code').focus(); };
   // edit uses the same pop-up; the new-task draft is put aside and restored afterwards
   const openEdit = id => {
     const t = saved.find(q => q.id === id); if (!t) return;
@@ -1390,7 +1458,8 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
     dlgMode = 'edit'; editId = id;
     setCode(t.code); $('task').value = t.name;
     dd = Math.floor(t.h / DAY); hh = +(t.h - dd * DAY).toFixed(2);
-    dlgLabels(); showDlg(); renderEntry(); $('task').focus(); $('task').select();
+    const l0 = !t.off && (t.segs || layout().segs[t.id] || [])[0];
+    dlgLabels(); resetWhen(l0 ? l0.k : ''); showDlg(); renderEntry(); $('task').focus(); $('task').select();
   };
   let editBack = null;
   const afterClose = () => {
@@ -1422,16 +1491,96 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
     const h = total(); if (!h) return;
     if (dlgMode === 'edit') {
       const t = saved.find(q => q.id === editId), id = editId;
-      if (t) applyEdit(t, $('task').value, h, codeVal());
+      if (t) { applyEdit(t, $('task').value, h, codeVal()); applyWhen(t); }
       closeNew(); store();
       if (t) { sel = null; select(id, 'cal'); }
       return;
     }
     saved.push({ id: uid(), name: $('task').value.trim() || 'Untitled task', code: codeVal(), notes: '', h, segs: null, done: false, ci: nextColor() });
     const nid = saved[saved.length - 1].id;
+    applyWhen(saved[saved.length - 1]);
     dd = 0; hh = 0; $('task').value = ''; setCode(''); store(); closeNew(); render();
     sel = null; select(nid, 'cal');
   });
+
+  // ---- remove from calendar: only this day, or every day of the task ----
+  let rmTask = null, rmDay = null;
+  const removeAll = t => { t.off = true; t.segs = null; if (sel === t.id) sel = null; store(); refresh(); };
+  const removeDay = (t, k) => {
+    freeze();
+    t.segs = t.segs.filter(q => q.k !== k);
+    if (!t.segs.length) { removeAll(t); return; }
+    store(); refresh();
+  };
+  const closeRm = () => { const d = $('rmDlg'); if (d.open && d.close) d.close(); else d.removeAttribute('open'); rmTask = null; };
+  const askRemove = (t, k) => {
+    rmTask = t; rmDay = k;
+    const days = layout().segs[t.id] || [], hk = k && days.find(q => q.k === k);
+    $('rmQ').textContent = `${t.code ? t.code + ' · ' : ''}${t.name} is on ${days.length} days (${num(t.h)}h).`;
+    $('rmOne').hidden = !hk;
+    if (hk) $('rmOne').innerHTML = `<b>Only ${esc(fmtD(parse(k)))}</b><small>Remove ${esc(num(hk.h))}h from this day</small>`;
+    $('rmAll').innerHTML = `<b>All ${days.length} days</b><small>Take the whole task off the calendar</small>`;
+    const d = $('rmDlg'); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+    (hk ? $('rmOne') : $('rmAll')).focus();
+  };
+  $('rmOne').addEventListener('click', () => { const t = rmTask, k = rmDay; closeRm(); if (t && k) removeDay(t, k); });
+  $('rmAll').addEventListener('click', () => { const t = rmTask; closeRm(); if (t) removeAll(t); });
+  $('rmCancel').addEventListener('click', closeRm);
+  $('rmX').addEventListener('click', closeRm);
+  $('rmDlg').addEventListener('click', e => { if (e.target === $('rmDlg')) closeRm(); });
+
+  // ---- task pop-up: start date and split across days ----
+  let splitOn = false, startWas = '';
+  const splitRows = () => [...$('splitRows').querySelectorAll('.srow')].map(r => ({ k: r.querySelector('input[type=date]').value, h: parseFloat(r.querySelector('.shr').value) || 0 }));
+  const addSplitRow = (k, h) => {
+    const r = document.createElement('div'); r.className = 'srow';
+    r.innerHTML = '<input type="date" aria-label="Day"><input class="shr" type="number" inputmode="decimal" min="0.5" step="0.5" aria-label="Hours"><span class="shu">h</span><button class="ic srm" aria-label="Remove this day">✕</button>';
+    r.querySelector('input[type=date]').value = k || ''; r.querySelector('.shr').value = h || '';
+    $('splitRows').appendChild(r); return r;
+  };
+  const splitSum = () => {
+    const rows = splitRows().filter(q => q.k && q.h > 0), sum = rows.reduce((a, q) => a + q.h, 0), tot = total();
+    const we = rows.some(q => isWE(parse(q.k)));
+    $('splitSum').className = we ? 'bad' : '';
+    $('splitSum').textContent = we ? 'Weekend days are not working days' : !rows.length ? 'Add the days and hours' : sum > tot ? `${num(sum)}h — the task becomes ${num(sum)}h` : sum < tot ? `${num(sum)}h of ${num(tot)}h · ${num(tot - sum)}h not in calendar` : `${num(sum)}h of ${num(tot)}h`;
+  };
+  const setSplit = on => {
+    splitOn = on; $('split').hidden = !on; $('splitBtn').setAttribute('aria-expanded', on);
+    $('splitBtn').textContent = on ? 'Don\'t split' : 'Split across days…';
+    $('tStart').disabled = on; document.querySelector('.wrow').classList.toggle('splitting', on);
+    if (on && !$('splitRows').children.length) {
+      const t = dlgMode === 'edit' && saved.find(q => q.id === editId);
+      const l = t && !t.off ? (t.segs || layout().segs[t.id] || []) : [];
+      if (l.length) l.forEach(q => addSplitRow(q.k, q.h));
+      else { const k0 = $('tStart').value || ''; addSplitRow(k0, total() || ''); }
+    }
+    splitSum();
+  };
+  const resetWhen = (k, segsForSplit) => {
+    $('splitRows').innerHTML = ''; $('tStart').value = k || ''; startWas = k || ''; setSplit(false);
+  };
+  $('splitBtn').addEventListener('click', () => { if (splitOn) { $('splitRows').innerHTML = ''; setSplit(false); } else setSplit(true); });
+  $('splitAdd').addEventListener('click', () => {
+    const rows = splitRows(), last = rows.length ? rows[rows.length - 1].k : $('tStart').value || $('start').value;
+    const r = addSplitRow(last ? nextWorkDay(last, 1) : '', ''); r.querySelector('.shr').focus(); splitSum();
+  });
+  $('splitRows').addEventListener('input', splitSum);
+  $('splitRows').addEventListener('click', e => { const b = e.target.closest('.srm'); if (!b) return; b.closest('.srow').remove(); if (!$('splitRows').children.length) setSplit(false); else splitSum(); });
+  $('splitRows').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('save').click(); } });
+  // after a save: put the task where the pop-up says
+  const applyWhen = t => {
+    if (splitOn) {
+      const m = {};
+      splitRows().forEach(q => { if (q.k && q.h > 0 && !isWE(parse(q.k))) m[q.k] = (m[q.k] || 0) + q.h; });
+      const segs = Object.keys(m).sort().map(k => ({ k, h: +m[k].toFixed(2) }));
+      if (!segs.length) return;
+      const sum = segs.reduce((a, q) => a + q.h, 0);
+      t.off = false; t.segs = segs; if (sum > t.h) t.h = sum;
+      store(); refresh(); return;
+    }
+    const k = $('tStart').value;
+    if (k && k !== startWas && !isWE(parse(k))) { if (t.segs && unschedH(t) > 0) t.segs = null; placeTask(t.id, k); }
+  };
 
   // ---- edit / delete ----
   const commitEdit = i => applyEdit(saved[i], $('eName').value, $('eHours').value, $('eCode').value);
@@ -1439,6 +1588,7 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
     t.name = String(nameIn).trim() || 'Untitled task';
     t.code = String(codeIn ?? t.code).trim();
     const h = Math.max(0.5, parseFloat(hoursIn) || t.h);
+    if (t.segs && unschedH(t) > 0) { t.h = Math.max(h, sumSegs(t)); editing = -1; store(); refresh(); return; }
     if (t.segs && h !== t.h) {
       let diff = h - t.h;
       if (diff > 0) { if (t.segs.length) t.segs[t.segs.length - 1].h += diff; else t.segs = null; }
