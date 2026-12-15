@@ -388,6 +388,99 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
 @media(pointer:coarse){button{min-height:40px}.sb,.nb{min-width:40px}.ic{min-width:40px;min-height:40px}}
 @media(max-width:700px){.hlt .day.today .dn>span:first-child::after{content:''}:root{--hr:9px}.blk{padding:0;border-left-width:0;background:var(--c)}.blk b,.blk span{display:none}.blk.out{background:var(--warn)}.dn small{display:none}.day{padding:3px}.we .body{font-size:0}}
 @media(max-width:480px){.stats{gap:10px 8px;grid-template-columns:repeat(2,minmax(0,1fr))}.stat .v{font-size:22px}section{padding:10px}.cal{gap:2px}}
+
+/* ---- declutter ---- */
+:root{--cell:light-dark(#f6f6f7,#1d1d1f)}
+/* summary */
+.top{align-items:center}
+@media(min-width:900px){.top{grid-template-columns:minmax(0,340px) minmax(0,1fr)}}
+@media(min-width:1000px){.top{grid-template-columns:minmax(0,380px) minmax(0,1fr)}}
+.sbt small{white-space:nowrap}.cal.vert .day.we .dn{justify-content:flex-start;width:auto}.stats.sum{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;max-width:760px}.sbtn{width:auto;max-width:100%}.spk{justify-self:start}
+.sl1{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;font-size:14px;color:var(--mut)}
+.sl1 b{font-size:clamp(22px,3vw,28px);font-weight:800;color:var(--ink);letter-spacing:-.015em;font-variant-numeric:tabular-nums;line-height:1.1;margin-right:-6px}
+.sl1 .rl{color:var(--ink);font-weight:600}.sl1 .rl::before{content:'·';color:var(--mut);font-weight:400;margin-right:10px}
+.sl1 .rl:empty{display:none}
+.sl1 .rl.over{color:var(--warn)}
+.nchip{min-height:0;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600;background:color-mix(in srgb,var(--warn) 12%,transparent);color:var(--warn);align-self:center}
+.sl1 .cap{margin:0 0 0 auto;font-size:13px}
+.sbtn{border-color:transparent;box-shadow:none;background:none;padding-left:8px;margin-left:-8px}
+.sbtn:hover,.sbtn[aria-expanded=true]{border-color:transparent;background:var(--soft);box-shadow:none}
+/* view bar + settings */
+.bar2{flex-wrap:nowrap;position:relative}
+.bar2 #vseg{overflow-x:auto;scrollbar-width:none}
+.seg{border:0}
+.gk{position:relative;flex:none}
+.gear{display:flex;align-items:center;gap:6px;background:none;color:var(--mut);padding:0 10px;font-size:13px;min-height:34px}
+.gear:hover,.gear[aria-expanded=true]{background:var(--bg);color:var(--ink);box-shadow:var(--sh1)}
+.gpanel{position:absolute;z-index:56;right:0;top:calc(100% + 6px);width:min(320px,calc(100vw - 24px));background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh3);padding:12px;display:grid;gap:10px}
+.gpanel[hidden]{display:none}.gs{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px}
+.gl{color:var(--mut)}
+.gpanel .hl{white-space:normal}
+.gbtn{justify-self:start;background:var(--soft);font-size:13px;padding:0 12px;min-height:30px}
+.gbtn:hover:not(:disabled){color:var(--ink);background:var(--line)}
+.gbtn:disabled{opacity:.4;cursor:default}
+.ghelp{margin:-4px 0 0;font-size:12px;color:var(--mut);line-height:1.45}
+.gsep{height:1px;background:var(--line)}
+.gpanel .legend{margin:0;gap:6px 14px;font-size:12px}
+.gpanel .legend i{border:0;box-shadow:none;background:var(--cell)}
+.gpanel .legend i.lw{background:color-mix(in srgb,var(--soft) 70%,transparent);box-shadow:inset 0 0 0 1px var(--line)}
+.gfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--mut)}
+.gdel{background:none;color:var(--warn);font-size:12px;padding:0 8px;min-height:28px}
+.gdel:hover{background:color-mix(in srgb,var(--warn) 10%,transparent)}
+.gdel.armed{background:var(--warn);color:#fff}
+/* calendar */
+.hd{margin-bottom:10px}
+.nb{background:none;border:0;box-shadow:none;color:var(--mut)}
+.nb:hover{background:var(--soft);color:var(--ink);box-shadow:none}
+.nav h2{text-align:left;min-width:0;padding:0 6px}
+.cal:not(.vert){grid-template-columns:repeat(5,minmax(0,1fr)) repeat(2,minmax(0,.42fr));gap:4px}
+.day{border:0;box-shadow:none;background:transparent}
+.day .dn{color:var(--mut);font-weight:500}
+.day.in{background:var(--cell);border:0}
+.day.in .dn{color:var(--ink);font-weight:600}
+.day.we,.day.we.in{background:color-mix(in srgb,var(--soft) 55%,transparent);box-shadow:none}
+.day.we .dn{color:var(--mut);font-weight:400}
+.body{background:repeating-linear-gradient(to bottom,transparent 0 calc(var(--hr) * 2 - 1px),color-mix(in srgb,var(--line) 35%,transparent) calc(var(--hr) * 2 - 1px) calc(var(--hr) * 2))}
+.we .body{background:none}
+.sov path{fill:none;stroke-width:2}
+.dn small{color:var(--mut)}
+/* blocks */
+.blk{box-shadow:none;border-left-width:3px}
+.cal:not(.vert) .blk{flex-direction:column;justify-content:flex-start;gap:0}
+.cal:not(.vert) .blk b{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.25}
+.cal:not(.vert) .blk[data-h="1"] b{-webkit-line-clamp:1;white-space:nowrap;display:block}
+.cal:not(.vert) .blk[data-h="1"] span{display:none}
+.cal:not(.vert) .blk span{font-size:11px}
+.blk.done{opacity:.45}.blk.done b{text-decoration:none}
+.cal.vert .day{min-height:40px}
+.cal.vert .day.we{min-height:22px}
+.cal.vert .body{background:repeating-linear-gradient(to right,transparent 0 calc(25% - 1px),color-mix(in srgb,var(--line) 35%,transparent) calc(25% - 1px) 25%)}
+.cal.vert .day.we .body{background:none}
+/* task list */
+@media(min-width:1000px){.cols{grid-template-columns:minmax(0,440px) minmax(0,1fr)}}
+#list li[data-id],li.grp+li{border-top:0}
+#list li[data-id]{padding-top:7px;padding-bottom:7px;margin:1px 0}
+#list .code{display:block;background:none;border:0;padding:0;margin:0 0 1px;font-size:11px;font-weight:600;color:var(--mut);letter-spacing:.02em;line-height:1.3}
+#list .when{font-size:12px}
+#list li[data-id] .t{font-size:14px}
+.ndot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--c);margin-left:6px;vertical-align:2px}
+#list li[data-id] .ic{border:0;box-shadow:none;background:var(--soft);font-weight:500}
+#list li[data-id] .ic:hover{background:var(--line)}
+#list li[data-id] .ic.has::before{display:none}
+#list li[data-id]:hover{background:color-mix(in srgb,var(--soft) 70%,transparent)}
+@media(hover:hover){.grip{opacity:0!important}#list li[data-id]:hover .grip{opacity:.6!important}#list li[data-id] .ic.has{opacity:0}#list li[data-id]:hover .ic.has,#list li[data-id]:focus-within .ic.has,#list li.sel .ic.has{opacity:1}}
+@media(hover:none){#list li[data-id]:not(.sel) .ic{display:none}.grip{opacity:.35}}
+.addtask{border:0;background:none;color:var(--mut);font-weight:500;justify-content:flex-start}
+.addtask:hover{background:var(--soft);color:var(--ink)}
+/* general: fewer borders and shadows */
+.sb,.menu .mrow button,.pf .mrow button,.pa button{border-color:transparent;box-shadow:none}
+.sb:not(:disabled):hover{box-shadow:none;background:var(--line)}
+.step{box-shadow:none}
+.ncard{border:0;border-left:3px solid var(--c);background:var(--cell);box-shadow:none}
+.ncard:hover{box-shadow:var(--sh1)}
+.ntext{border-top-color:color-mix(in srgb,var(--line) 70%,transparent)}
+.ncard .code,.ninfo .code{background:none;border:0;padding:0;color:var(--mut);font-size:12px}
+@media(max-width:700px){.cal:not(.vert) .blk b{font-size:11px;-webkit-line-clamp:1}.cal:not(.vert) .blk span{display:none}.gear span{display:none}.sl1 .cap{margin-left:0;width:100%}.cal:not(.vert){grid-template-columns:repeat(5,minmax(0,1fr)) repeat(2,minmax(0,.5fr))}}
 @media(prefers-reduced-motion:reduce){.sb:active{transform:none}.bar i{transition:none}.blk.flash,li.flash{animation:none}}
 </style>
 </head>
@@ -401,25 +494,43 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
         <div class="spanel" id="spanel" role="dialog" aria-label="Sprints" hidden></div>
         <input type="hidden" id="start"><input type="hidden" id="end">
       </div>
-      <div class="stats">
-        <div class="stat"><div class="k">Capacity</div><div class="v" id="cH">–</div><div class="d" id="cD">Pick dates</div></div>
-        <div class="stat"><div class="k">Tasks</div><div class="v" id="tH">0h</div><div class="d" id="tD">0 days</div></div>
-        <div class="stat" id="rBox"><div class="k" id="rK">Remaining</div><div class="v" id="rH">–</div><div class="d" id="rD">&nbsp;</div></div>
-        <div class="stat"><div class="k">Not in calendar</div><div class="v" id="nC">0</div><div class="d" id="nD">tasks</div></div>
+      <div class="stats sum">
+        <div class="sl1"><b id="tH">0h</b><span id="cH"></span><span class="rl" id="rH"></span><button class="nchip" id="nC" hidden></button><span class="cap" id="cap"></span></div>
+        <div class="bar" id="bar"><i id="fill"></i></div>
       </div>
-      <div><div class="bar" id="bar"><i id="fill"></i></div><div class="cap" id="cap">&nbsp;</div></div>
     </div>
   </section>
 
   <div class="bar2">
     <div class="seg" role="group" aria-label="View" id="vseg"><button data-v="both">List + calendar</button><button data-v="list">List</button><button data-v="cal">Calendar</button><button data-v="notes">Notes</button></div>
-    <div class="seg" role="group" aria-label="Theme" id="tseg"><button data-t="auto">Auto</button><button data-t="light">Light</button><button data-t="dark">Dark</button></div>
+    <div class="gk">
+      <button class="gear" id="gear" aria-haspopup="dialog" aria-expanded="false" aria-controls="gpanel" title="Settings"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M3 6h8M15 6h2M3 14h2M9 14h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/><circle cx="13" cy="6" r="2" stroke="currentColor" stroke-width="1.6" fill="none"/><circle cx="7" cy="14" r="2" stroke="currentColor" stroke-width="1.6" fill="none"/></svg><span>Settings</span></button>
+      <div class="gpanel" id="gpanel" role="dialog" aria-label="Settings" hidden>
+        <div class="gs"><span class="gl">Theme</span><div class="seg sm" role="group" aria-label="Theme" id="tseg"><button data-t="auto">Auto</button><button data-t="light">Light</button><button data-t="dark">Dark</button></div></div>
+        <div class="gs"><span class="gl">Calendar</span><div class="seg sm" role="group" aria-label="Calendar layout" id="lseg"><button data-l="grid">Grid</button><button data-l="vert">Vertical</button></div></div>
+        <label class="hl"><input type="checkbox" id="fullm"> Show full month, not just the sprint</label>
+        <label class="hl"><input type="checkbox" id="hlt"> Highlight today</label>
+        <label class="hl"><input type="checkbox" id="sdates"> Group the task list by date</label>
+        <button class="gbtn" id="auto">Auto-arrange tasks</button>
+        <p class="ghelp">Auto-arrange puts every moved task back in list order from the sprint start.</p>
+        <div class="gsep"></div>
+        <div class="legend">
+          <span><i style="box-shadow:inset 0 0 0 2px var(--sc,var(--acc))" id="lgB"></i>Sprint</span>
+          <span><i class="lw"></i>Weekend, 0h</span>
+          <span><i style="box-shadow:inset 0 0 0 2px var(--warn)"></i>Over 8h</span>
+          <span><i style="background:var(--warn)"></i>Outside sprint</span>
+        </div>
+        <p class="ghelp">1 day = 8h. Drag tasks to move them; right-click or long-press a task for edit, notes, done, remove from calendar or delete.</p>
+        <div class="gsep"></div>
+        <div class="gfoot"><span>Saved in this browser</span><button class="gdel" id="wipe">Clear saved data</button></div>
+      </div>
+    </div>
   </div>
 
   <div class="cols">
     <div class="left">
       <section>
-        <div class="lh"><h2>Tasks in this sprint</h2><label class="hl"><input type="checkbox" id="sdates"> Show dates</label></div>
+        <div class="lh"><h2>Tasks in this sprint</h2></div>
         <ul id="list"></ul>
         <button class="addtask" id="openNew">+ Add new task</button>
       </section>
@@ -428,17 +539,9 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
     <section class="calsec">
       <div class="hd">
         <div class="nav"><button class="nb" id="prev" aria-label="Previous month">‹</button><h2 id="calTitle">Calendar</h2><button class="nb" id="next" aria-label="Next month">›</button></div>
-        <div class="tools"><span class="hint" id="calHint"></span><div class="seg sm" role="group" aria-label="Calendar layout" id="lseg"><button data-l="grid">Grid</button><button data-l="vert">Vertical</button></div><label class="hl"><input type="checkbox" id="hlt"> Highlight today</label><button class="link" id="auto">Auto-arrange</button></div>
+        <span class="hint" id="calHint"></span>
       </div>
       <div class="cal" id="cal"></div>
-      <div class="legend">
-        <span><i style="background:var(--tint);border-color:var(--tintb)"></i>Sprint day</span>
-        <span><i style="background:repeating-linear-gradient(135deg,var(--soft) 0 3px,transparent 3px 6px)"></i>Weekend, 0h</span>
-        <span><i style="box-shadow:inset 0 0 0 2px var(--sc,var(--acc));border:0" id="lgB"></i>Sprint border</span>
-        <span><i style="box-shadow:inset 0 0 0 2px var(--warn);border:0"></i>Over 8h</span>
-        <span><i style="background:var(--warn);border:0"></i>Outside sprint</span>
-        <span>1 day = 8h · weekends 0h · right-click a task for edit, notes, done, remove from calendar, move or delete</span>
-      </div>
     </section>
 
     <section class="notesec" aria-labelledby="nsT">
@@ -480,10 +583,6 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
     </section>
   </dialog>
 
-  <footer class="foot">
-    <span>Saved automatically in this browser</span>
-    <button class="link" id="wipe">Clear saved data</button>
-  </footer>
 </main>
 
 <script>
@@ -608,7 +707,11 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
       if (r.s < from) from = new Date(r.s);
       if (r.e > to) to = new Date(r.e);
     }
-    const vert = calMode === 'vert';
+    const vert = calMode === 'vert', sOnly = !fullMonth && r && r !== -1;
+    if (sOnly) {
+      from = new Date(r.s); to = new Date(r.e);
+      Object.keys(byDay).forEach(k => { if (!byDay[k].length) return; const d = parse(k); if (d < from) from = d; if (d > to) to = d; });
+    }
     if (!vert) {
       from.setDate(from.getDate() - (from.getDay() + 6) % 7);
       to.setDate(to.getDate() + (7 - to.getDay()) % 7);
@@ -629,17 +732,19 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
       const label = vert ? `<em>${DOW[d.getDay()]}</em> ${MON[d.getMonth()]} ${d.getDate()}` : (first || d.getDate() === 1) ? MON[d.getMonth()] + ' ' + d.getDate() : d.getDate();
       const scale = Math.max(DAY, used); let at = 0;
       html += `<div class="${cls}" data-k="${k}" aria-label="${k}${we ? ', weekend' : ''}${used ? ', ' + num(used) + ' of 8 hours' : ''}">
-        <div class="dn"><span>${label}</span>${we ? '' : `<small>${used ? num(used) + '/8h' : ''}</small>`}</div>
-        <div class="body">${we ? (items.length ? '' : 'Off') : ''}${items.map(c =>
-          `<div class="blk${inSprint(k) ? '' : ' out'}${c.done ? ' done' : ''}${sel ? (c.id === sel ? ' sel' + (flash === 'cal' ? ' flash' : '') : ' dim') : ''}" style="--c:${col(c.i)};--p:${(c.h / scale * 100).toFixed(3)};--o:${((at += c.h) - c.h) / scale * 100}" data-id="${esc(c.id)}" data-k="${k}" tabindex="0" aria-label="${esc((c.code ? c.code + ' ' : '') + c.name)}, ${num(c.h)} hours${c.done ? ', done' : ''}"><b>${c.code ? esc(c.code) + ' · ' : ''}${esc(c.name)}</b><span>${num(c.h)}h</span></div>`).join('')}</div>
+        <div class="dn"><span>${label}</span>${we || used === DAY ? '' : `<small>${used ? num(used) + '/8h' : ''}</small>`}</div>
+        <div class="body">${items.map(c =>
+          `<div class="blk${inSprint(k) ? '' : ' out'}${c.done ? ' done' : ''}${sel ? (c.id === sel ? ' sel' + (flash === 'cal' ? ' flash' : '') : ' dim') : ''}" style="--c:${col(c.i)};--p:${(c.h / scale * 100).toFixed(3)};--o:${((at += c.h) - c.h) / scale * 100}" data-id="${esc(c.id)}" data-k="${k}" data-h="${c.h >= 2 ? 2 : 1}" tabindex="0" aria-label="${esc((c.code ? c.code + ' ' : '') + c.name)}, ${num(c.h)} hours${c.done ? ', done' : ''}"><b>${esc(c.name)}</b><span>${num(c.h)}h</span></div>`).join('')}</div>
       </div>`;
       d.setDate(d.getDate() + 1); first = false;
     }
     $('cal').classList.toggle('vert', vert);
     $('cal').innerHTML = html;
     drawBorder();
-    $('calTitle').textContent = MON[view.getMonth()] + ' ' + view.getFullYear();
-    $('calHint').textContent = 'Drag to move · tap to highlight · right-click or long-press for options';
+    const ml = d => MON[d.getMonth()] + ' ' + d.getFullYear();
+    $('calTitle').textContent = sOnly ? (ml(from) === ml(to) ? ml(from) : MON[from.getMonth()] + ' – ' + ml(to)) : ml(view);
+    $('prev').hidden = $('next').hidden = !!sOnly;
+    $('calHint').textContent = saved.length ? '' : 'Add a task and it appears here. Drag to move, right-click or long-press for options.';
     $('auto').disabled = !saved.some(t => t.segs);
   };
 
@@ -699,7 +804,7 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
   const renderList = () => {
     const { segs } = layout();
     const when = t => {
-      if (t.off) return '<span class="when"><span class="nc">Not in calendar</span></span>';
+      if (t.off) return '<span class="when">Not in calendar</span>';
       const l = segs[t.id]; if (!l || !l.length) return '';
       const a = parse(l[0].k), b = parse(l[l.length - 1].k);
       const out = l.some(s => !inSprint(s.k));
@@ -725,8 +830,8 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
            <label class="ehl"><input id="eHours" type="number" inputmode="decimal" min="0.5" step="0.5" value="${esc(t.h)}" aria-label="Hours"> hours</label>
            <div class="row"><button class="link del" data-del="${i}">Delete</button><button class="link" data-cancel>Cancel</button><button class="save" data-save="${i}">Save</button></div>
          </li>`
-      : `<li data-id="${esc(t.id)}" data-i="${i}" tabindex="0" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" style="--c:${col(t.ci)}" class="${t.done ? 'done ' : ''}${t.off ? 'off ' : ''}${t.id === sel ? 'sel' + (flash === 'list' ? ' flash' : '') : ''}"><span class="grip" title="Drag to reorder" aria-hidden="true">⋮⋮</span><input type="checkbox" class="chk" data-done="${i}"${t.done ? ' checked' : ''} aria-label="Mark ${esc(t.name)} done"><span class="n"><span class="nm">${t.code ? `<span class="code">${esc(t.code)}</span>` : ''}${esc(t.name)}</span>${when(t)}</span>
-           <span class="t">${esc(num(t.h))}h<small>${esc(days(t.h))}</small></span>
+      : `<li data-id="${esc(t.id)}" data-i="${i}" tabindex="0" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" style="--c:${col(t.ci)}" class="${t.done ? 'done ' : ''}${t.off ? 'off ' : ''}${t.id === sel ? 'sel' + (flash === 'list' ? ' flash' : '') : ''}"><span class="grip" title="Drag to reorder" aria-hidden="true">⋮⋮</span><input type="checkbox" class="chk" data-done="${i}"${t.done ? ' checked' : ''} aria-label="Mark ${esc(t.name)} done"><span class="n">${t.code ? `<span class="code">${esc(t.code)}</span>` : ''}<span class="nm">${esc(t.name)}${t.notes ? '<i class="ndot" title="Has notes"></i>' : ''}</span>${when(t)}</span>
+           <span class="t" title="${esc(days(t.h))}">${esc(num(t.h))}h</span>
            <button class="ic${t.notes ? ' has' : ''}" data-note="${i}" aria-label="${t.notes ? 'View notes for' : 'Add notes to'} ${esc(t.name)}">Notes</button>
            <button class="ic" data-edit="${i}" aria-label="Edit ${esc(t.name)}">Edit</button></li>`)).join('')
       : '<li class="empty">No tasks yet.</li>';
@@ -736,27 +841,23 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
     // hours on the calendar count against capacity; tasks taken off it are shown separately
     const all = saved.reduce((a, t) => a + (t.off ? 0 : t.h), 0);
     const offH = saved.reduce((a, t) => a + (t.off ? t.h : 0), 0);
-    $('tH').textContent = num(all) + 'h'; $('tD').textContent = days(all);
     const offN = saved.filter(t => t.off).length;
-    $('nC').textContent = offN; $('nC').classList.toggle('nz', offN > 0);
-    $('nD').textContent = offN ? (offN === 1 ? 'task · ' : 'tasks · ') + num(offH) + 'h' : 'all on the calendar';
-    const wd = workDays(), rBox = $('rBox'), bar = $('bar');
-    rBox.className = 'stat'; bar.className = 'bar';
+    const doneH = saved.reduce((a, t) => a + (t.done ? t.h : 0), 0);
+    $('tH').textContent = num(all) + 'h'; $('tH').title = days(all);
+    $('nC').hidden = !offN; $('nC').textContent = offN + ' not in calendar · ' + num(offH) + 'h';
+    const wd = workDays(), bar = $('bar'), rH = $('rH');
+    bar.className = 'bar'; rH.className = 'rl';
     if (wd === null || wd === -1) {
-      $('cH').textContent = '–'; $('cD').innerHTML = '<button class="lnk" data-open="edit">' + (wd === -1 ? 'Fix sprint dates' : 'Set sprint dates') + '</button>';
-      $('rK').textContent = 'Remaining'; $('rH').textContent = '–'; $('rD').innerHTML = '&nbsp;';
-      $('fill').style.width = '0'; $('cap').innerHTML = '&nbsp;';
+      $('cH').innerHTML = ' planned · <button class="lnk" data-open="edit">' + (wd === -1 ? 'Fix sprint dates' : 'Set sprint dates') + '</button>';
+      rH.textContent = ''; $('fill').style.width = '0'; $('cap').textContent = '';
       return;
     }
     const cap = wd * DAY, left = cap - all;
-    $('cH').textContent = cap + 'h'; $('cD').textContent = wd + (wd === 1 ? ' working day' : ' working days');
-    $('rK').textContent = left >= 0 ? 'Remaining' : 'Over by';
-    rBox.classList.add(left >= 0 ? 'ok' : 'over');
-    if (left < 0) bar.classList.add('over');
-    $('rH').textContent = num(Math.abs(left)) + 'h'; $('rD').textContent = days(Math.abs(left));
+    $('cH').textContent = ' of ' + cap + 'h planned'; $('cH').title = wd + (wd === 1 ? ' working day' : ' working days');
+    rH.textContent = left >= 0 ? num(left) + 'h left' : 'Over by ' + num(-left) + 'h';
+    rH.title = days(Math.abs(left)); if (left < 0) { rH.classList.add('over'); bar.classList.add('over'); }
     $('fill').style.width = (cap ? Math.min(100, all / cap * 100) : (all ? 100 : 0)) + '%';
-    const doneH = saved.reduce((a, t) => a + (t.done ? t.h : 0), 0);
-    $('cap').textContent = (cap ? Math.round(all / cap * 100) + '% of sprint planned' : 'No working days in this range') + (doneH ? ' · ' + num(doneH) + 'h done' : '');
+    $('cap').textContent = (cap ? Math.round(all / cap * 100) + '%' : 'No working days') + (doneH ? ' · ' + num(doneH) + 'h done' : '');
   };
 
   // the list follows the calendar: first day used, then list position; tasks off the calendar go last
@@ -987,6 +1088,7 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
   });
 
   const pref = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
+  let fullMonth = pref('ttc2-full') === '1';
   // list only / calendar only / both
   const setView = v => {
     if (!['list', 'cal', 'both', 'notes'].includes(v)) v = 'both';
@@ -1259,6 +1361,13 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
 
   let pmode = 'list';
   let showDates = pref('ttc2-dates') === '1';
+  const gp = $('gpanel'), gb = $('gear');
+  const setG = o => { gp.hidden = !o; gb.setAttribute('aria-expanded', o); };
+  gb.addEventListener('click', () => setG(gp.hidden));
+  document.addEventListener('pointerdown', e => { if (!gp.hidden && !e.target.closest('.gk')) setG(false); }, true);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !gp.hidden) { setG(false); gb.focus(); } });
+  $('fullm').checked = fullMonth;
+  $('fullm').addEventListener('change', () => { fullMonth = $('fullm').checked; pref('ttc2-full', fullMonth ? '1' : '0'); renderCal(); });
   $('sdates').checked = showDates;
   $('sdates').addEventListener('change', () => { showDates = $('sdates').checked; pref('ttc2-dates', showDates ? '1' : '0'); renderList(); });
   const openPanel = mode => { closeMenu(); $('spanel').hidden = false; $('sbtn').setAttribute('aria-expanded', 'true'); renderPanel(mode); };
