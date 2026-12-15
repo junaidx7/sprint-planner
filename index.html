@@ -481,6 +481,11 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
 .ntext{border-top-color:color-mix(in srgb,var(--line) 70%,transparent)}
 .ncard .code,.ninfo .code{background:none;border:0;padding:0;color:var(--mut);font-size:12px}
 @media(max-width:700px){.cal:not(.vert) .blk b{font-size:11px;-webkit-line-clamp:1}.cal:not(.vert) .blk span{display:none}.gear span{display:none}.sl1 .cap{margin-left:0;width:100%}.cal:not(.vert){grid-template-columns:repeat(5,minmax(0,1fr)) repeat(2,minmax(0,.5fr))}}
+/* centered view tabs */
+.bar2{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center}
+.bar2 #vseg{grid-column:2;max-width:100%}
+.bar2 .gk{grid-column:3;justify-self:end}
+@media(max-width:520px){.bar2{grid-template-columns:minmax(0,1fr) auto}.bar2 #vseg{grid-column:1;justify-self:center}.bar2 .gk{grid-column:2}}
 /* unboxed top row with theme on the right */
 .tophd{padding:4px 2px 14px}
 .tophd .top{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"spk sum th";gap:12px 32px;align-items:center}
