@@ -386,15 +386,9 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
 .nmeta{margin:0;font-size:12px;color:var(--mut)}
 .ntext{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.55;max-height:240px;overflow:auto;border-top:1px solid var(--line);padding-top:8px}
 .ntext.none{color:var(--mut);font-style:italic}
-.nd{width:min(560px,calc(100vw - 24px))}
-.ninfo{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;background:var(--soft);border-left:4px solid var(--c);margin-bottom:12px}
-.ninfo .t1{font-weight:600;overflow-wrap:anywhere}
-.ninfo .t2{font-size:13px;color:var(--mut);margin-top:2px}
-.ninfo .badge{display:inline-block;font-size:11px;font-weight:600;padding:0 6px;border-radius:5px;background:var(--ink);color:var(--bg);margin-left:4px;vertical-align:1px}
 .nlab{margin-bottom:4px}
-#nText{width:100%;min-height:180px;resize:vertical;font:inherit;font-size:15px;line-height:1.55;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);box-shadow:var(--sh1)}
+#nText{width:100%;resize:vertical;font:inherit;font-size:15px;line-height:1.55;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);box-shadow:var(--sh1)}
 #nText:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 14%,transparent)}
-.nd .actions{flex-wrap:wrap}
 .nkey{margin-right:auto;font-size:12px;color:var(--mut)}
 #nClear{color:var(--warn)}
 .nview{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.55;padding:10px 12px;border-radius:10px;background:var(--cell,var(--soft));min-height:96px;max-height:min(50vh,420px);overflow:auto}
@@ -499,7 +493,7 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
 .ncard{border:0;border-left:3px solid var(--c);background:var(--cell);box-shadow:none}
 .ncard:hover{box-shadow:var(--sh1)}
 .ntext{border-top-color:color-mix(in srgb,var(--line) 70%,transparent)}
-.ncard .code,.ninfo .code{background:none;border:0;padding:0;color:var(--mut);font-size:12px}
+.ncard .code{background:none;border:0;padding:0;color:var(--mut);font-size:12px}
 @media(max-width:700px){.cal:not(.vert) .blk b{font-size:11px;-webkit-line-clamp:1}.cal:not(.vert) .blk span{display:none}.gear span{display:none}.sl1 .cap{margin-left:0;width:100%}.cal:not(.vert){grid-template-columns:repeat(5,minmax(0,1fr)) repeat(2,minmax(0,.5fr))}}
 /* no sprint: empty screen in the middle, sprint form centred over it */
 .nosp{display:none}
@@ -536,12 +530,6 @@ h2,.sbt b,.stat .v,.tot .big{letter-spacing:-.015em}
 #list .code{font-size:10.5px;margin-bottom:0}
 #list .when{font-size:11.5px;line-height:1.35}
 #list li[data-id] .t{font-size:13px;min-width:34px;text-align:right}
-.nic{flex:none;display:grid;place-items:center;width:28px;height:28px;min-height:0;padding:0;border-radius:7px;background:none;color:var(--mut)}
-.nic:hover{background:var(--soft);color:var(--ink)}
-.nic.has{color:var(--ink)}
-.nic.has svg{color:var(--c)}
-@media(hover:hover){#list li[data-id] .nic:not(.has){opacity:0;transition:opacity .15s}#list li[data-id]:hover .nic,#list li[data-id]:focus-within .nic{opacity:1}}
-@media(hover:none){#list li[data-id]:not(.sel) .nic:not(.has){display:none}}
 li.grp{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:12px 6px 2px}
 li.grp span{font-size:12px;font-weight:700;letter-spacing:.01em}
 li.grp small{font-size:11px;font-weight:400;color:var(--mut);white-space:nowrap}
@@ -642,7 +630,6 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
 .mst button i{width:9px;height:9px;border-radius:50%;background:var(--sc2);flex:none;box-shadow:0 0 0 2px transparent}
 .mst button[aria-checked=true]{font-weight:700}
 .mst button[aria-checked=true] i{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--sc2)}
-.sbadge{background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--ink)}
 /* search */
 .lh{gap:10px}
 .qbox{display:flex;align-items:center;gap:6px;flex:1;max-width:220px;min-width:120px;padding:0 8px;border-radius:8px;background:var(--soft);color:var(--mut)}
@@ -688,6 +675,61 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
 /* stage tabs above the task list */
 .stabs{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 6px;padding:1px}
 .stabs::-webkit-scrollbar{display:none}
+/* task row buttons: details always, link in the List view */
+.rbtn{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:28px;height:28px;min-height:0;padding:0 6px;border-radius:7px;background:none;color:var(--mut);font-size:12px;font-weight:500;text-decoration:none;white-space:nowrap}
+.rbtn:hover{background:var(--line);color:var(--ink)}
+.rbtn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.rbtn svg{flex:none}
+.rbtn span,.rlink{display:none}
+.cols.v-list .rlink{display:inline-flex}
+.cols.v-list .rbtn{padding:0 10px;background:var(--soft)}
+.cols.v-list .rbtn:hover{background:var(--line)}
+.cols.v-list .rbtn span{display:inline}
+.cols.v-list a.rlink{color:light-dark(#2357d9,#8ab4ff)}
+.cols.v-list .rlink.none{background:none;color:var(--mut)}
+@media(pointer:coarse){.rbtn{min-width:40px;height:40px}}
+@media(max-width:600px){.cols.v-list .rbtn{padding:0 6px}.cols.v-list .rbtn span{display:none}}
+/* task details: a sheet that slides up from the bottom */
+.sheet{width:min(720px,100vw);max-height:none;margin:auto auto 0;transform:translateY(100%);transition:transform .26s cubic-bezier(.2,.8,.2,1),overlay .26s allow-discrete,display .26s allow-discrete}
+.sheet[open]{transform:none}
+@starting-style{.sheet[open]{transform:translateY(100%)}}
+.sheet.pull{transition:none}
+.sheet[open]>section{animation:none}
+.sheet>section{display:flex;flex-direction:column;max-height:88vh;max-height:88dvh;padding:0;border-radius:18px 18px 0 0;border-bottom:0}
+@media(prefers-reduced-motion:reduce){.sheet{transition:none}}
+html:has(.sheet[open]){overflow:hidden}
+.shead{flex:none;padding:8px 18px 10px;touch-action:none;border-bottom:1px solid var(--line)}
+.shgrab{width:40px;height:4px;border-radius:2px;background:var(--tintb);margin:0 auto 8px}
+.shead .dh{margin:0 -6px 0 0;align-items:flex-start;gap:10px}
+.shead .code{display:block;background:none;border:0;padding:0;margin:0;color:var(--mut);font-size:12px;font-weight:600}
+.shead h2{font-size:18px;line-height:1.3;overflow-wrap:anywhere}
+.sbody{overflow:auto;overscroll-behavior:contain;padding:14px 18px calc(18px + env(safe-area-inset-bottom));display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+.sbody h3{margin:0 0 6px;font-size:13px;font-weight:600;color:var(--mut)}
+.sbody h3 label{display:inline;margin:0;font:inherit}
+.sbody .actions{margin-top:8px;flex-wrap:wrap}
+.sbody .actions button{font-size:14px}
+@media(max-width:480px){.sbody #nClear{margin-right:auto}}
+.dstg{display:flex;flex-wrap:wrap;gap:6px}
+.dstg button{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border-radius:999px;background:var(--soft);font-size:13px}
+.dstg button i{width:8px;height:8px;border-radius:50%;background:var(--sc2)}
+.dstg button[aria-pressed=true]{font-weight:600;background:color-mix(in srgb,var(--sc2) 16%,var(--bg));box-shadow:inset 0 0 0 1.5px var(--sc2)}
+.dfacts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px 18px;margin:0}
+.dfacts dt{font-size:12px;color:var(--mut)}
+.dfacts dd{margin:1px 0 0;font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.dfacts dd small{display:block;font-size:12px;font-weight:400;color:var(--mut)}
+.dfacts .bad{color:var(--warn)}
+.ddays{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none;font-size:13px}
+.ddays li{padding:4px 10px;border-radius:8px;background:var(--soft)}
+.ddays li b{margin-left:4px}
+.lkrow{display:flex;gap:8px;align-items:center}
+.lkrow input{flex:1}
+.lkgo{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 14px;border-radius:8px;background:var(--acc);color:var(--bg);font-size:14px;font-weight:600;text-decoration:none}
+.lkgo[hidden],.lkerr[hidden]{display:none}
+.lkerr{margin:4px 0 0;font-size:12px;color:var(--warn)}
+.ntlink{margin-top:8px}
+#nText{min-height:110px}
+#nCancel[hidden]{display:none}
+@media(pointer:coarse){.lkgo{min-height:40px}}
 .stabs button{flex:none;display:inline-flex;align-items:center;gap:5px;min-height:0;height:22px;padding:0 7px;border-radius:999px;background:none;color:var(--mut);font-size:11px;font-weight:500;white-space:nowrap;box-shadow:inset 0 0 0 1px var(--line)}
 .stabs button:hover{color:var(--ink);background:var(--soft)}
 .stabs button i{width:7px;height:7px;border-radius:50%;background:var(--sc2)}
@@ -757,7 +799,7 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
           <span><i style="box-shadow:inset 0 0 0 2px var(--warn)"></i>Over 8h</span>
           <span><i style="background:var(--warn)"></i>Outside sprint</span>
         </div>
-        <p class="ghelp">1 day = 8h. Drag tasks to move them; right-click or long-press a task for edit, notes, done, remove from calendar or delete.</p>
+        <p class="ghelp">1 day = 8h. Drag tasks to move them; the button on a task opens its details, link and notes; right-click or long-press a task for edit, stage, remove from calendar or delete.</p>
         <div class="gsep"></div>
         <div class="gdata">
           <span class="gl">Data</span>
@@ -775,7 +817,7 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
   <div class="cols">
     <div class="left">
       <section>
-        <div class="lh"><h2>Tasks in this sprint</h2><div class="qbox"><svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="9" r="5.5"/><path d="M13.2 13.2 17 17"/></svg><input type="search" id="q" placeholder="Search tasks" aria-label="Search tasks by name, code, notes or stage" autocomplete="off"></div></div>
+        <div class="lh"><h2>Tasks in this sprint</h2><div class="qbox"><svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="9" r="5.5"/><path d="M13.2 13.2 17 17"/></svg><input type="search" id="q" placeholder="Search tasks" aria-label="Search tasks by name, code, notes, link or stage" autocomplete="off"></div></div>
         <div class="stabs" id="stabs" role="group" aria-label="Filter by stage"></div>
         <p class="qempty" id="qEmpty" hidden></p>
         <ul id="list"></ul>
@@ -802,14 +844,29 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
     </section>
   </div>
 
-  <dialog class="dlg nd" id="nDlg" aria-labelledby="nT">
+  <dialog class="dlg sheet" id="nDlg" aria-labelledby="nT">
     <section>
-      <div class="dh"><h2 id="nT">Notes</h2><button class="ic" id="nX" aria-label="Close">✕</button></div>
-      <div class="ninfo" id="nInfo"></div>
-      <label for="nText" class="nlab">Notes</label>
-      <div class="nview" id="nView" title="Double-click to edit"></div>
-      <textarea id="nText" rows="8" placeholder="Add notes for this task… Links like https://example.com become clickable."></textarea>
-      <div class="actions"><button class="link" id="nClear">Clear notes</button><span class="nkey" id="nKey">Ctrl/⌘ + Enter saves</span><button class="link" id="nCancel">Cancel</button><button class="primary" id="nSave">Save</button><button class="primary" id="nEdit">Edit</button></div>
+      <div class="shead" id="nHead">
+        <div class="shgrab" aria-hidden="true"></div>
+        <div class="dh"><div><span class="code" id="nCode"></span><h2 id="nT">Task details</h2></div><button class="ic" id="nX" aria-label="Close task details">✕</button></div>
+      </div>
+      <div class="sbody">
+        <div><h3>Stage</h3><div class="dstg" id="nStage" role="group" aria-label="Stage"></div></div>
+        <dl class="dfacts" id="nFacts"></dl>
+        <div id="nDaysBox"><h3>Hours per day</h3><ul class="ddays" id="nDays"></ul></div>
+        <div>
+          <h3><label for="nLink">Link</label></h3>
+          <div class="lkrow"><input type="url" id="nLink" inputmode="url" autocomplete="off" placeholder="https://…" aria-describedby="nLinkErr"><a class="lkgo" id="nLinkGo" target="_blank" rel="noopener noreferrer" hidden>Open link</a></div>
+          <p class="lkerr" id="nLinkErr" role="alert" hidden></p>
+        </div>
+        <div>
+          <h3><label for="nText">Notes</label></h3>
+          <div class="nview" id="nView" title="Double-click to edit"></div>
+          <textarea id="nText" rows="4" placeholder="Add notes for this task… Links like https://example.com become clickable."></textarea>
+          <div class="actions"><button class="link" id="nClear">Clear notes</button><span class="nkey" id="nKey">Ctrl/⌘ + Enter saves</span><button class="link" id="nCancel">Cancel</button><button class="primary" id="nSave">Save notes</button><button class="link" id="nEdit">Edit notes</button></div>
+        </div>
+        <button class="gbtn" id="nTask">Edit name, code, hours or dates</button>
+      </div>
     </section>
   </dialog>
 
@@ -838,6 +895,8 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
         <div class="cadd" id="cadd" hidden><input id="codeNew" placeholder="New code, e.g. DIST-" autocomplete="off" aria-label="New code" maxlength="20"><button class="link" id="codeX">Cancel</button><button class="primary" id="codeAdd">Add code</button></div>
         <input id="task" class="tname" placeholder="Task name" autocomplete="off" aria-label="Task name">
         <div class="strow"><label for="tStage">Stage</label><select id="tStage"><option value="todo">Not started</option><option value="understand">Understand</option><option value="progress">In progress</option><option value="po">Check with PO</option><option value="done">Complete</option></select></div>
+        <div class="strow ntlink"><label for="tLink">Link</label><input type="url" id="tLink" inputmode="url" autocomplete="off" placeholder="https://… (optional)" aria-describedby="tLinkErr"></div>
+        <p class="lkerr" id="tLinkErr" role="alert" hidden></p>
         <div class="steppers">
           <div class="step">
             <span class="sl">Days</span>
@@ -895,6 +954,15 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
     });
     return out + esc(String(s).slice(i));
   };
+  // a task link: "" when empty, null when it is not a web address; https:// is added when missing
+  const LINK_BAD = 'Enter a web address, like https://example.com';
+  const normLink = v => {
+    v = String(v == null ? '' : v).trim(); if (!v) return '';
+    if (!/^https?:\/\//i.test(v)) { if (/^[a-z][a-z0-9+.-]*:(?!\d)/i.test(v)) return null; v = 'https://' + v; }
+    try { const u = new URL(v); return u.hostname.includes('.') || u.hostname === 'localhost' ? u.href : null; } catch (e) { return null; }
+  };
+  const linkErr = (id, bad) => { const m = $(id + 'Err'); m.hidden = !bad; m.textContent = bad ? LINK_BAD : ''; $(id).setAttribute('aria-invalid', !!bad); };
+  const setTLink = v => { $('tLink').value = v || ''; linkErr('tLink', false); };
   const num = n => Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
   const days = h => { const d = h / DAY; return num(d) + (d === 1 ? ' day' : ' days'); };
   const col = i => COLORS[((i % COLORS.length) + COLORS.length) % COLORS.length];
@@ -926,7 +994,7 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
   const DATE = /^\d{4}-\d\d-\d\d$/;
   const normTasks = list => {
     const out = (Array.isArray(list) ? list : []).filter(t => t && typeof t.h === 'number' && t.h > 0)
-      .map(t => ({ id: String(t.id || uid()), name: String(t.name || 'Untitled task'), code: String(t.code || ''), notes: typeof t.notes === 'string' ? t.notes : '', h: t.h, done: !!t.done, off: !!t.off, ci: Number.isInteger(t.ci) ? t.ci : -1,
+      .map(t => ({ id: String(t.id || uid()), name: String(t.name || 'Untitled task'), code: String(t.code || ''), notes: typeof t.notes === 'string' ? t.notes : '', link: normLink(t.link) || '', h: t.h, done: !!t.done, off: !!t.off, ci: Number.isInteger(t.ci) ? t.ci : -1,
         stage: typeof t.stage === 'string' && t.stage in STG ? t.stage : (t.done ? 'done' : 'todo'), was: typeof t.was === 'string' && t.was in STG ? t.was : '',
         segs: Array.isArray(t.segs) ? t.segs.filter(s => s && DATE.test(s.k) && typeof s.h === 'number') : null }));
     out.forEach((t, i) => { if (t.ci < 0) t.ci = i % COLORS.length; t.done = t.stage === 'done'; });
@@ -998,6 +1066,7 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
     const d = JSON.parse(localStorage.getItem('ttc2-draft') || '{}');
     if (d.name) $('task').value = d.name;
     if (d.code) setCode(d.code);
+    if (d.link) setTLink(String(d.link));
     if (Number.isInteger(d.d) && d.d >= 0) dd = d.d;
     if (Number.isInteger(d.h) && d.h >= 0 && d.h < DAY) hh = d.h;
   } catch (e) {}
@@ -1006,7 +1075,7 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
     const c = cur(); c.start = $('start').value; c.end = $('end').value; c.color = sc; c.tasks = saved;
     try {
     localStorage.setItem('ttc3-data', JSON.stringify({ sprints, cur: curId, codes }));
-    if (dlgMode !== 'edit') localStorage.setItem('ttc2-draft', JSON.stringify({ name: $('task').value, code: codeVal(), d: dd, h: hh }));
+    if (dlgMode !== 'edit') localStorage.setItem('ttc2-draft', JSON.stringify({ name: $('task').value, code: codeVal(), link: $('tLink').value, d: dd, h: hh }));
   } catch (e) {} };
 
   const range = () => {
@@ -1163,7 +1232,7 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
   // hours roll over: 7h + 1h becomes 1 day; 1 day - 1h becomes 7h
   const setTotal = h => { h = Math.max(0, Math.min(h, 999 * DAY)); dd = Math.floor(h / DAY); hh = h % DAY; store(); renderEntry(); if (splitOn) splitSum(); };
 
-  // keyword search: hide rows that do not match name, code, notes or stage
+  // keyword search: hide rows that do not match name, code, notes, link or stage
   // stage tabs above the list: All, then one per stage with its count
   let stFilter = null; // read from the saved choice on first use
   const renderStabs = () => {
@@ -1181,7 +1250,7 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
     let shown = 0;
     $('list').querySelectorAll('li[data-id]').forEach(li => {
       const t = saved[+li.dataset.i]; if (!t) return;
-      const hay = (t.name + ' ' + t.code + ' ' + t.notes + ' ' + stageOf(t).name).toLowerCase();
+      const hay = (t.name + ' ' + t.code + ' ' + t.notes + ' ' + t.link + ' ' + stageOf(t).name).toLowerCase();
       const hit = words.every(w => hay.includes(w)) && (stFilter === 'all' || stageOf(t).id === stFilter);
       li.classList.toggle('qhide', !hit); if (hit) shown++;
     });
@@ -1197,6 +1266,8 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
       : `No tasks in ${STG[stFilter].name}.`;
   };
   const renderList = () => { renderList1(); applySearch(); };
+  const ic = d => `<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+  const IC_LINK = ic('M8 5H5v10h10v-3M11 4h5v5M16 4l-7 7'), IC_ADD = ic('M10 5v10M5 10h10'), IC_DET = ic('M4 3.5h12v13H4zM4 9h12M7 12h6');
   const renderList1 = () => {
     const { segs } = layout();
     const when = t => {
@@ -1229,7 +1300,8 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
            <div class="row"><button class="link del" data-del="${i}">Delete</button><button class="link" data-cancel>Cancel</button><button class="save" data-save="${i}">Save</button></div>
          </li>`
       : `<li data-id="${esc(t.id)}" data-i="${i}" tabindex="0" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" style="--c:${scol(t)}" class="${t.done ? 'done ' : ''}${t.off ? 'off ' : ''}${t.id === sel ? 'sel' + (flash === 'list' ? ' flash' : '') : ''}"><span class="grip" title="Drag to reorder" aria-hidden="true">⋮⋮</span><span class="n">${t.code ? `<span class="code">${esc(t.code)}</span>` : ''}<span class="nm"><button class="stb" data-stage="${i}" style="--sc2:${scol(t)}" title="${esc(stageOf(t).name)}" aria-haspopup="menu" aria-label="Stage: ${esc(stageOf(t).name)}. Change stage"></button>${esc(t.name)}</span>${when(t)}</span>
-           <button class="nic${t.notes ? ' has' : ''}" data-note="${i}" title="${t.notes ? 'Notes' : 'Add notes'}" aria-label="${t.notes ? 'View notes for' : 'Add notes to'} ${esc(t.name)}"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3.5h7l3 3v10H5z"/><path d="M12 3.5v3h3M7.5 10h5M7.5 13h3.5"/></svg></button>
+           ${t.link ? `<a class="rbtn rlink" href="${esc(t.link)}" target="_blank" rel="noopener noreferrer" draggable="false" title="${esc(t.link)}" aria-label="Open link for ${esc(t.name)}">${IC_LINK}<span>Open link</span></a>` : `<button class="rbtn rlink none" data-details="${i}" data-focus="link" title="Add link" aria-label="Add a link to ${esc(t.name)}">${IC_ADD}<span>Add link</span></button>`}
+           <button class="rbtn rdet" data-details="${i}" title="Task details" aria-haspopup="dialog" aria-label="Details of ${esc(t.name)}">${IC_DET}<span>Details</span></button>
            <span class="t" title="${esc(days(t.h))}">${esc(num(t.h))}h</span></li>`)).join('')
       : '<li class="empty">No tasks yet.</li>';
   };
@@ -1279,12 +1351,12 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
     const list = saved.filter(t => t.notes.trim());
     $('nlist').innerHTML = list.length ? list.map(t => {
       const w = whenTxt(t, segs);
-      return `<article class="ncard${t.done ? ' done' : ''}" data-id="${esc(t.id)}" tabindex="0" role="button" aria-label="Notes for ${esc(t.name)}" style="--c:${scol(t)}">
+      return `<article class="ncard${t.done ? ' done' : ''}" data-id="${esc(t.id)}" tabindex="0" role="button" aria-label="Details of ${esc(t.name)}" style="--c:${scol(t)}">
         <header>${t.code ? `<span class="code">${esc(t.code)}</span>` : ''}<b>${esc(t.name)}</b></header>
         <p class="nmeta">${esc(stageOf(t).name)} · ${esc(num(t.h))}h${w ? ' · ' + esc(w) : ''}</p>
         <div class="ntext">${linkify(t.notes)}</div>
       </article>`;
-    }).join('') : `<p class="empty">${saved.length ? 'No notes yet. Use the Notes button on a task, or right-click it, to add one.' : 'No tasks in this sprint yet.'}</p>`;
+    }).join('') : `<p class="empty">${saved.length ? 'No notes yet. Open a task’s details to add some.' : 'No tasks in this sprint yet.'}</p>`;
   };
   // kanban board: one column per stage
   const renderBoard = () => {
@@ -1299,7 +1371,7 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
         <p class="khint">${esc(st.hint)}</p>
         <div class="kcards">${ts.map(t => {
           const w = whenTxt(t, segs);
-          return `<article class="kcard${t.done ? ' done' : ''}" data-id="${esc(t.id)}" tabindex="0" role="button" aria-label="${esc(t.name)}, ${esc(st.name)}. Open to edit" style="--c:${st.c}">
+          return `<article class="kcard${t.done ? ' done' : ''}" data-id="${esc(t.id)}" tabindex="0" role="button" aria-label="${esc(t.name)}, ${esc(st.name)}. Open details" style="--c:${st.c}">
             ${t.code ? `<span class="code">${esc(t.code)}</span>` : ''}<b>${esc(t.name)}</b>
             <span class="kmeta">${w ? esc(w) : ''}${t.notes.trim() ? '<i class="kn" title="Has notes"></i>' : ''}<em>${esc(num(t.h))}h</em></span>
           </article>`;
@@ -1395,8 +1467,9 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
     menu.className = 'menu cm'; menu.setAttribute('role', 'menu'); menu.setAttribute('aria-label', 'Task actions');
     menu.style.setProperty('--c', scol(t));
     menu.innerHTML = `<div class="mt"><i></i><span>${t.code ? esc(t.code) + ' · ' : ''}${esc(t.name)}</span></div>
-      <button role="menuitem" data-m="edit">Edit<kbd>↵</kbd></button>
-      <button role="menuitem" data-m="notes">${t.notes ? 'View notes' : 'Add notes'}</button>
+      <button role="menuitem" data-m="details">Details<kbd>↵</kbd></button>
+      <button role="menuitem" data-m="edit">Edit</button>
+      ${t.link ? '<button role="menuitem" data-m="link">Open link</button>' : ''}
       <div class="mst" role="group" aria-label="Stage"><span class="mstl">Stage</span>${STAGES.map(x => `<button role="menuitemradio" aria-checked="${t.stage === x.id}" data-m="st:${x.id}" style="--sc2:${x.c}"><i></i>${esc(x.name)}</button>`).join('')}</div>
       <button role="menuitem" data-m="cal">${t.off ? 'Add to calendar' : 'Remove from calendar'}</button>
       ${!t.off && unschedH(t) > 0 ? `<button role="menuitem" data-m="rest">Put remaining ${esc(num(unschedH(t)))}h on the calendar</button>` : ''}
@@ -1413,7 +1486,8 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
       if (m.dataset.mv) { const to = sprints.find(q => q.id === m.dataset.mv); closeMenu(); if (to) moveToSprint(t, to); return; }
       const a = m.dataset.m;
       if (a === 'edit') { closeMenu(); openEdit(t.id); }
-      else if (a === 'notes') { closeMenu(); openNotes(t.id); }
+      else if (a === 'details') { closeMenu(); openDetails(t.id); }
+      else if (a === 'link') { closeMenu(); window.open(t.link, '_blank', 'noopener,noreferrer'); }
       else if (a === 'done') { setStage(t, t.done ? (t.was && t.was !== 'done' ? t.was : 'todo') : 'done'); closeMenu(); store(); refresh(); }
       else if (a.startsWith('st:')) { setStage(t, a.slice(3)); closeMenu(); store(); refresh(); }
       else if (a === 'cal') {
@@ -1627,9 +1701,9 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
   // edit uses the same pop-up; the new-task draft is put aside and restored afterwards
   const openEdit = id => {
     const t = saved.find(q => q.id === id); if (!t) return;
-    if (dlgMode !== 'edit') stash = { dd, hh, code: codeVal(), task: $('task').value };
+    if (dlgMode !== 'edit') stash = { dd, hh, code: codeVal(), task: $('task').value, link: $('tLink').value };
     dlgMode = 'edit'; editId = id;
-    setCode(t.code); $('task').value = t.name;
+    setCode(t.code); $('task').value = t.name; setTLink(t.link);
     dd = Math.floor(t.h / DAY); hh = +(t.h - dd * DAY).toFixed(2);
     const l0 = !t.off && (t.segs || layout().segs[t.id] || [])[0];
     $('tStage').value = t.stage; stageDot();
@@ -1639,7 +1713,7 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
   const afterClose = () => {
     if (dlgMode === 'edit') {
       editBack = editId; dlgMode = 'new'; editId = null;
-      if (stash) { dd = stash.dd; hh = stash.hh; setCode(stash.code); $('task').value = stash.task; stash = null; }
+      if (stash) { dd = stash.dd; hh = stash.hh; setCode(stash.code); $('task').value = stash.task; setTLink(stash.link); stash = null; }
       dlgLabels(); renderEntry();
     }
   };
@@ -1657,23 +1731,27 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
   $('openNew').addEventListener('click', openNew);
   $('ntX').addEventListener('click', closeNew);
   $('ntDlg').addEventListener('click', e => { if (e.target === $('ntDlg')) closeNew(); });
-  $('reset').addEventListener('click', () => { if (dlgMode === 'edit') { closeNew(); return; } dd = 0; hh = 0; $('task').value = ''; setCode(''); store(); renderEntry(); closeNew(); });
+  $('reset').addEventListener('click', () => { if (dlgMode === 'edit') { closeNew(); return; } dd = 0; hh = 0; $('task').value = ''; setCode(''); setTLink(''); store(); renderEntry(); closeNew(); });
   $('code').addEventListener('keydown', e => { if (e.key === 'Enter') $('save').click(); });
   $('task').addEventListener('input', store);
+  $('tLink').addEventListener('input', () => { linkErr('tLink', false); store(); });
+  $('tLink').addEventListener('keydown', e => { if (e.key === 'Enter') $('save').click(); });
   $('task').addEventListener('keydown', e => { if (e.key === 'Enter') $('save').click(); });
   $('save').addEventListener('click', () => {
     const h = total(); if (!h) return;
+    const link = normLink($('tLink').value);
+    if (link === null) { linkErr('tLink', true); $('tLink').focus(); return; }
     if (dlgMode === 'edit') {
       const t = saved.find(q => q.id === editId), id = editId;
-      if (t) { setStage(t, $('tStage').value); applyEdit(t, $('task').value, h, codeVal()); applyWhen(t); }
+      if (t) { t.link = link; setStage(t, $('tStage').value); applyEdit(t, $('task').value, h, codeVal()); applyWhen(t); }
       closeNew(); store();
       if (t) { sel = null; select(id, 'cal'); }
       return;
     }
-    saved.push({ id: uid(), name: $('task').value.trim() || 'Untitled task', code: codeVal(), notes: '', h, segs: null, done: $('tStage').value === 'done', stage: STG[$('tStage').value] ? $('tStage').value : 'todo', was: '', ci: nextColor() });
+    saved.push({ id: uid(), name: $('task').value.trim() || 'Untitled task', code: codeVal(), notes: '', link, h, segs: null, done: $('tStage').value === 'done', stage: STG[$('tStage').value] ? $('tStage').value : 'todo', was: '', ci: nextColor() });
     const nid = saved[saved.length - 1].id;
     applyWhen(saved[saved.length - 1]);
-    dd = 0; hh = 0; $('task').value = ''; setCode(''); store(); closeNew(); render();
+    dd = 0; hh = 0; $('task').value = ''; setCode(''); setTLink(''); store(); closeNew(); render();
     sel = null; select(nid, 'cal');
   });
 
@@ -1834,9 +1912,10 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
   };
   $('list').addEventListener('click', e => {
     if (e.target.matches('.chk')) { const t = saved[+e.target.dataset.done]; setStage(t, e.target.checked ? 'done' : (t.was && t.was !== 'done' ? t.was : 'todo')); store(); refresh(); return; }
+    if (e.target.closest('a')) return;
     const b = e.target.closest('button');
     if (!b) { const li = e.target.closest('li[data-id]'); if (li && editing < 0) select(li.dataset.id, 'list'); return; }
-    if (b.dataset.note !== undefined) { openNotes(saved[+b.dataset.note].id); return; }
+    if (b.dataset.details !== undefined) { openDetails(saved[+b.dataset.details].id, b.dataset.focus); return; }
     if (b.dataset.edit !== undefined) { openEdit(saved[+b.dataset.edit].id); }
     else if (b.dataset.del !== undefined) { if (saved[+b.dataset.del].id === sel) sel = null; saved.splice(+b.dataset.del, 1); editing = -1; store(); refresh(); }
     else if (b.dataset.save !== undefined) commitEdit(+b.dataset.save);
@@ -1851,7 +1930,7 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
   });
   let lp = null, lpFired = false;
   $('list').addEventListener('pointerdown', e => {
-    const li = e.target.closest('li[data-id]'); if (!li || e.pointerType === 'mouse' || e.target.closest('button,input,.grip')) return;
+    const li = e.target.closest('li[data-id]'); if (!li || e.pointerType === 'mouse' || e.target.closest('button,input,a,.grip')) return;
     const x = e.clientX, y = e.clientY; lpFired = false; clearTimeout(lp);
     lp = setTimeout(() => { lpFired = true; openMenu(li.dataset.id, x, y); }, 550);
   });
@@ -1967,58 +2046,117 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
     return { name: 'Sprint ' + (sprints.length + 1), start: st, end: en, color };
   };
 
-  // ---- notes pop-up ----
+  // ---- task details sheet: stage, facts, link and notes ----
   let noteId = null, nArmed = null;
-  const openNotes = id => {
+  const dTask = () => saved.find(q => q.id === noteId);
+  const linkBtn = t => { const a = $('nLinkGo'); a.hidden = !t.link; if (t.link) a.href = t.link; else a.removeAttribute('href'); };
+  const renderDetails = () => {
+    const t = dTask(); if (!t) return;
+    const l = t.off ? [] : layout().segs[t.id] || [], un = unschedH(t), w = whenTxt(t, layout().segs), out = l.some(s => !inSprint(s.k));
+    $('nCode').textContent = t.code; $('nCode').hidden = !t.code;
+    $('nT').textContent = t.name;
+    $('nStage').innerHTML = STAGES.map(x => `<button data-st="${x.id}" aria-pressed="${stageOf(t).id === x.id}" style="--sc2:${x.c}"><i></i>${esc(x.name)}</button>`).join('');
+    const fact = (k, v, small, bad) => `<div><dt>${k}</dt><dd${bad ? ' class="bad"' : ''}>${esc(v)}${small ? `<small>${esc(small)}</small>` : ''}</dd></div>`;
+    $('nFacts').innerHTML = fact('Duration', num(t.h) + 'h', days(t.h))
+      + fact('Dates', w || 'No dates yet', out ? 'Outside sprint' : '', out)
+      + (un > 0 && !t.off ? fact('Not in calendar', num(un) + 'h', '', true) : '')
+      + fact('Sprint', cur().name, span(cur()));
+    $('nDaysBox').hidden = l.length < 2;
+    $('nDays').innerHTML = l.map(s => `<li>${esc(DOW[parse(s.k).getDay()] + ' ' + fmtD(parse(s.k)))}<b>${esc(num(s.h))}h</b></li>`).join('');
+    linkBtn(t);
+  };
+  const disarmClear = () => { clearTimeout(nArmed); nArmed = null; $('nClear').textContent = 'Clear notes'; $('nClear').classList.remove('armed'); };
+  const openDetails = (id, focus) => {
     const t = saved.find(q => q.id === id); if (!t) return;
-    noteId = id;
-    const w = whenTxt(t, layout().segs);
-    $('nInfo').style.setProperty('--c', scol(t));
-    $('nInfo').innerHTML = `<div><div class="t1">${t.code ? `<span class="code">${esc(t.code)}</span>` : ''}${esc(t.name)}${'<span class="badge sbadge">' + esc(stageOf(t).name) + '</span>'}${t.done ? '<span class="badge" hidden>Done</span>' : ''}</div>
-      <div class="t2">${esc(num(t.h))}h · ${esc(days(t.h))}${w ? ' · ' + esc(w) : ''} · ${esc(cur().name)}</div></div>`;
-    $('nT').textContent = t.notes.trim() ? 'Notes' : 'Add notes';
+    noteId = id; hideTip();
+    renderDetails();
+    $('nLink').value = t.link; linkErr('nLink', false);
     $('nText').value = t.notes;
-    $('nClear').textContent = 'Clear notes'; $('nClear').classList.remove('armed'); $('nClear').disabled = !t.notes;
-    const d = $('nDlg'); if (d.showModal) { if (!d.open) d.showModal(); } else d.setAttribute('open', '');
     noteMode(!t.notes.trim());
+    const d = $('nDlg'); d.style.transform = '';
+    if (d.showModal) { if (!d.open) d.showModal(); } else d.setAttribute('open', '');
+    d.querySelector('.sbody').scrollTop = 0;
+    if (focus === 'link') $('nLink').focus();
   };
   // reading view (text with clickable links) or editing in the text box
-  const noteMode = edit => {
-    const t = saved.find(q => q.id === noteId); if (!t) return;
+  const noteMode = (edit, focus) => {
+    const t = dTask(); if (!t) return;
+    disarmClear();
     $('nView').innerHTML = linkify(t.notes);
     $('nView').hidden = edit; $('nText').hidden = !edit;
     $('nKey').style.visibility = edit ? '' : 'hidden';
-    $('nSave').hidden = !edit; $('nEdit').hidden = edit;
-    $('nCancel').textContent = edit ? 'Cancel' : 'Close';
+    $('nSave').hidden = !edit; $('nEdit').hidden = edit; $('nCancel').hidden = !edit || !t.notes.trim();
+    $('nClear').disabled = !$('nText').value;
+    if (!focus) return;
     if (edit) { $('nText').focus(); $('nText').setSelectionRange($('nText').value.length, $('nText').value.length); }
     else $('nEdit').focus();
   };
-  $('nEdit').addEventListener('click', () => noteMode(true));
-  $('nView').addEventListener('dblclick', e => { if (!e.target.closest('a')) noteMode(true); });
-  const closeNotes = () => { const d = $('nDlg'); if (d.open && d.close) d.close(); else d.removeAttribute('open'); noteId = null; };
-  const saveNotes = () => {
-    const t = saved.find(q => q.id === noteId);
-    if (t) { t.notes = $('nText').value.replace(/\s+$/, ''); store(); refresh(); }
-    closeNotes();
+  const commitNotes = () => {
+    const t = dTask(); if (!t || $('nText').hidden) return;
+    const v = $('nText').value.replace(/\s+$/, '');
+    if (v !== t.notes) { t.notes = v; store(); refresh(); }
   };
-  $('nSave').addEventListener('click', saveNotes);
-  $('nCancel').addEventListener('click', () => {
-    const t = saved.find(q => q.id === noteId);
-    if (t && t.notes.trim() && !$('nText').hidden) { $('nText').value = t.notes; $('nClear').disabled = !t.notes; noteMode(false); } else closeNotes();
+  // false when the text is not a web address; the saved link is then left as it was
+  const commitLink = () => {
+    const t = dTask(); if (!t) return true;
+    const v = normLink($('nLink').value);
+    linkErr('nLink', v === null);
+    if (v === null) return false;
+    $('nLink').value = v;
+    if (v !== t.link) { t.link = v; store(); refresh(); linkBtn(t); } // only the link button: redrawing the stages here would lose a click on them
+    return true;
+  };
+  // closing keeps what was typed; a wrong link holds the sheet open once, closing again drops it
+  let linkWarned = '';
+  const closeDetails = () => {
+    commitNotes();
+    if (!commitLink() && linkWarned !== $('nLink').value) {
+      linkWarned = $('nLink').value; $('nLinkErr').textContent = LINK_BAD + ', or close again to leave it out.';
+      $('nLink').focus(); return false;
+    }
+    const id = noteId, d = $('nDlg'); noteId = null; linkWarned = ''; disarmClear();
+    d.style.transform = '';
+    if (d.open && d.close) d.close(); else d.removeAttribute('open');
+    const q = CSS.escape(id || ''), back = [...document.querySelectorAll(`#list li[data-id="${q}"] .rdet,.kcard[data-id="${q}"],.ncard[data-id="${q}"]`)].find(x => x.offsetParent);
+    if (back) back.focus({ preventScroll: true });
+    return true;
+  };
+  $('nX').addEventListener('click', closeDetails);
+  $('nDlg').addEventListener('cancel', e => { e.preventDefault(); closeDetails(); });
+  $('nDlg').addEventListener('close', () => { if (noteId && !$('nDlg').open) { commitNotes(); commitLink(); noteId = null; } });
+  $('nDlg').addEventListener('click', e => { if (e.target === $('nDlg')) closeDetails(); });
+  $('nTask').addEventListener('click', () => { const id = noteId; if (closeDetails()) openEdit(id); });
+  $('nStage').addEventListener('click', e => {
+    const b = e.target.closest('[data-st]'), t = dTask(); if (!b || !t) return;
+    setStage(t, b.dataset.st); store(); refresh(); renderDetails();
+    $('nStage').querySelector('[aria-pressed=true]').focus();
   });
-  $('nX').addEventListener('click', closeNotes);
-  $('nDlg').addEventListener('click', e => { if (e.target === $('nDlg')) closeNotes(); });
+  $('nLink').addEventListener('input', () => linkErr('nLink', false));
+  $('nLink').addEventListener('change', commitLink);
+  // pull the top of the sheet down to close it
+  let pull = null;
+  $('nHead').addEventListener('pointerdown', e => {
+    if (e.button > 0 || e.target.closest('button')) return;
+    pull = { y: e.clientY, d: 0 }; $('nHead').setPointerCapture(e.pointerId); $('nDlg').classList.add('pull');
+  });
+  $('nHead').addEventListener('pointermove', e => { if (!pull) return; pull.d = Math.max(0, e.clientY - pull.y); $('nDlg').style.transform = `translateY(${pull.d}px)`; });
+  const endPull = ok => { if (!pull) return; const d = pull.d; pull = null; $('nDlg').classList.remove('pull'); $('nDlg').style.transform = ''; if (ok && d > 90) closeDetails(); };
+  $('nHead').addEventListener('pointerup', () => endPull(true));
+  $('nHead').addEventListener('pointercancel', () => endPull(false));
+  const saveNotes = () => { commitNotes(); const t = dTask(); if (t) noteMode(!t.notes.trim(), true); };
+  $('nEdit').addEventListener('click', () => noteMode(true, true));
+  $('nView').addEventListener('dblclick', e => { if (!e.target.closest('a')) noteMode(true, true); });
+  $('nSave').addEventListener('click', saveNotes);
+  $('nCancel').addEventListener('click', () => { const t = dTask(); if (t) { $('nText').value = t.notes; noteMode(false, true); } });
   $('nText').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); saveNotes(); } });
   $('nText').addEventListener('input', () => { $('nClear').disabled = !$('nText').value; });
   $('nClear').addEventListener('click', () => {
     const b = $('nClear');
-    if (!nArmed) { b.textContent = 'Click again to clear'; b.classList.add('armed'); nArmed = setTimeout(() => { nArmed = null; b.textContent = 'Clear notes'; b.classList.remove('armed'); }, 3000); return; }
-    clearTimeout(nArmed); nArmed = null;
-    const t = saved.find(q => q.id === noteId);
-    if (t) { t.notes = ''; store(); refresh(); }
-    closeNotes();
+    if (!nArmed) { b.textContent = 'Click again to clear'; b.classList.add('armed'); nArmed = setTimeout(disarmClear, 3000); return; }
+    const t = dTask(); if (!t) return;
+    t.notes = ''; $('nText').value = ''; store(); refresh(); noteMode(true, true);
   });
-  // board: drag a card to another column (mouse), click to edit, right-click for the menu, keys to move
+  // board: drag a card to another column (mouse), click for details, right-click for the menu, keys to move
   let kd = null, kghost = null, kJust = false;
   $('board').addEventListener('pointerdown', e => {
     if (e.button > 0 || e.pointerType !== 'mouse') return;
@@ -2053,12 +2191,12 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
   };
   document.addEventListener('pointerup', endK);
   document.addEventListener('pointercancel', endK);
-  $('board').addEventListener('click', e => { if (kJust) return; const c = e.target.closest('.kcard'); if (c) openEdit(c.dataset.id); });
+  $('board').addEventListener('click', e => { if (kJust) return; const c = e.target.closest('.kcard'); if (c) openDetails(c.dataset.id); });
   $('board').addEventListener('contextmenu', e => { const c = e.target.closest('.kcard'); if (!c) return; e.preventDefault(); openMenu(c.dataset.id, e.clientX, e.clientY); });
   $('board').addEventListener('keydown', e => {
     const c = e.target.closest('.kcard'); if (!c) return;
     const t = saved.find(x => x.id === c.dataset.id); if (!t) return;
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openEdit(t.id); return; }
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDetails(t.id); return; }
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
       e.preventDefault();
       const i = STAGES.findIndex(x => x.id === stageOf(t).id) + (e.key === 'ArrowRight' ? 1 : -1);
@@ -2072,8 +2210,8 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
   $('board').addEventListener('touchstart', e => { const c = e.target.closest('.kcard'); if (!c) return; const p = e.touches[0]; klp = setTimeout(() => { kJust = true; setTimeout(() => kJust = false, 400); openMenu(c.dataset.id, p.clientX, p.clientY); }, 550); }, { passive: true });
   ['touchend', 'touchmove', 'touchcancel'].forEach(n => $('board').addEventListener(n, () => clearTimeout(klp), { passive: true }));
 
-  $('nlist').addEventListener('click', e => { if (e.target.closest('a')) return; const c = e.target.closest('.ncard'); if (c) openNotes(c.dataset.id); });
-  $('nlist').addEventListener('keydown', e => { if (e.target.closest('a')) return; const c = e.target.closest('.ncard'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openNotes(c.dataset.id); } });
+  $('nlist').addEventListener('click', e => { if (e.target.closest('a')) return; const c = e.target.closest('.ncard'); if (c) openDetails(c.dataset.id); });
+  $('nlist').addEventListener('keydown', e => { if (e.target.closest('a')) return; const c = e.target.closest('.ncard'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openDetails(c.dataset.id); } });
   $('nlist').addEventListener('contextmenu', e => { const c = e.target.closest('.ncard'); if (!c) return; e.preventDefault(); openMenu(c.dataset.id, e.clientX, e.clientY); });
 
   let pmode = 'list';
@@ -2190,7 +2328,7 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
     clearTimeout(armed); armed = null;
     try { ['ttc3-data', 'ttc2-saved', 'ttc2-sprint', 'ttc2-draft', 'ttc2-wide'].forEach(k => localStorage.removeItem(k)); } catch (e) {}
     sprints = []; curId = null; applySprint(); dd = 0; hh = 0;
-    codes = DEF_CODES.slice(); $('task').value = ''; setCode('');
+    codes = DEF_CODES.slice(); $('task').value = ''; setCode(''); setTLink('');
     renderTabs();
     b.textContent = 'Cleared'; b.classList.remove('armed');
     setTimeout(() => { b.textContent = 'Clear saved data'; }, 1500);
@@ -2234,14 +2372,14 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
   $('expCsv').addEventListener('click', async () => {
     store();
     const keep = { saved, a: $('start').value, b: $('end').value };
-    const rows = [['Sprint', 'Sprint start', 'Sprint end', 'Code', 'Task', 'Hours', 'Days', 'Start', 'End', 'In calendar', 'Stage', 'Notes']];
+    const rows = [['Sprint', 'Sprint start', 'Sprint end', 'Code', 'Task', 'Hours', 'Days', 'Start', 'End', 'In calendar', 'Stage', 'Link', 'Notes']];
     try {
       sprints.forEach(x => {
         saved = x.tasks; $('start').value = x.start; $('end').value = x.end;
         const { segs } = layout();
         x.tasks.forEach(t => {
           const l = !t.off && segs[t.id] && segs[t.id].length ? segs[t.id] : null;
-          rows.push([x.name, x.start, x.end, t.code, t.name, t.h, +(t.h / DAY).toFixed(3), l ? l[0].k : '', l ? l[l.length - 1].k : '', t.off ? 'No' : 'Yes', stageOf(t).name, t.notes]);
+          rows.push([x.name, x.start, x.end, t.code, t.name, t.h, +(t.h / DAY).toFixed(3), l ? l[0].k : '', l ? l[l.length - 1].k : '', t.off ? 'No' : 'Yes', stageOf(t).name, t.link, t.notes]);
         });
       });
     } finally { saved = keep.saved; $('start').value = keep.a; $('end').value = keep.b; }
